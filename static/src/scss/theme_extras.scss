@@ -1,0 +1,126 @@
+// Additional theme styles from code_backend_theme
+.top_heading {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+}
+.top_heading ul {
+    margin-bottom: 0 !important;
+}
+.top_heading > a {
+    margin-left: 10px;
+    font-size: 20px;
+}
+.top_heading li {
+    list-style: none;
+}
+
+// Button improvements
+.btn {
+    font-weight: 400 !important;
+    line-height: 1.5 !important;
+    padding: 6px 15px !important;
+    border-radius: 4px !important;
+    transition: color .15s ease-in-out, background-color .15s ease-in-out, 
+                border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    height: 40px !important;
+    margin-bottom: 2px;
+}
+
+.btn-primary {
+    color: #fff !important;
+    background-color: var(--nexidoo-theme-main-color, #556ee6) !important;
+    border-color: var(--nexidoo-theme-main-color, #556ee6) !important;
+}
+.btn-primary:hover {
+    color: #fff !important;
+    background-color: var(--nexidoo-button-hover-color, #485ec4) !important;
+    border-color: #4458b8 !important;
+}
+.btn-primary:active {
+    color: #fff !important;
+    background-color: #4458b8 !important;
+    border-color: #4053ad !important;
+}
+.btn-check:focus+.btn-primary, .btn-primary:focus {
+    color: #fff;
+    background-color: #485ec4 !important;
+    border-color: #4458b8 !important;
+    box-shadow: 0 0 0 .15rem rgba(111,132,234,.5) !important;
+}
+.btn-primary i, .btn-primary span {
+    color: #fff !important;
+}
+
+.btn-secondary {
+    color: #fff !important;
+    background-color: #74788d !important;
+    border-color: #74788d !important;
+}
+.btn-secondary:hover {
+    color: #fff !important;
+    background-color: #636678 !important;
+    border-color: #5d6071 !important;
+}
+
+button[name="action_cancel"],
+button[name="button_cancel"],
+button[special="cancel"] {
+    color: #fff !important;
+    background-color: #f46a6a !important;
+    border-color: #f46a6a !important;
+}
+button[name="action_cancel"]:hover,
+button[name="button_cancel"]:hover,
+button[special="cancel"]:hover {
+    background-color: #cf5a5a !important;
+    border-color: #c35555 !important;
+}
+
+// Control panel improvements
+.o_control_panel {
+    border-bottom: none !important;
+    margin: 15px 15px 0 15px;
+    background-color: #ffffff !important;
+    box-shadow: 0 0.75rem 1.5rem rgba(18,38,63, .03) !important;
+    border-radius: 5px;
+}
+
+.o_searchview {
+    border: 1px solid #ddd;
+    padding-left: 12px;
+    padding-right: 20px;
+    box-shadow: none;
+    border-radius: 5px;
+    padding-top: 6px;
+}
+.o_searchview .o_searchview_icon {
+    position: absolute;
+    top: 11px;
+    left: auto;
+    bottom: auto;
+    right: 8px;
+}
+.o_searchview .o_searchview_facet {
+    border: 1px solid #ddd;
+    background: #f8f8fb;
+    border-radius: 10px;
+    padding: 0 2px;
+    max-height: 20px;
+}
+
+// Form view improvements
+.o_form_view,
+.o_widget_Discuss {
+    background: #f8f8fb;
+}
+
+body {
+    background-color: #f8f8fb;
+}
+
+// Ensure theme popover content is visible
+.themes_selector {
+    display: block !important;
+}

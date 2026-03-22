@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Record rule: Users can see predefined themes and their own custom themes -->
+        <record id="nexidoo_theme_config_user_rule" model="ir.rule">
+            <field name="name">Nexidoo: Users see predefined themes and own custom themes</field>
+            <field name="model_id" ref="model_nexidoo_theme_config"/>
+            <field name="domain_force">['|', ('user_id', '=', False), ('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        
+        <!-- Record rule: Users can only modify their own app positions -->
+        <record id="user_app_position_user_rule" model="ir.rule">
+            <field name="name">Nexidoo: Users manage own app positions</field>
+            <field name="model_id" ref="model_user_app_position"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+        
+        <!-- Record rule: Users can only modify their own app folders -->
+        <record id="app_folder_user_rule" model="ir.rule">
+            <field name="name">Nexidoo: Users manage own app folders</field>
+            <field name="model_id" ref="model_app_folder"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+    </data>
+</odoo>

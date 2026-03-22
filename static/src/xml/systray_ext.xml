@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <!-- Nexidoo Theme Systray Menu -->
+    <t t-name="nexidoo_complete_theme.ThemeMenu">
+        <div class="o_nexidoo_theme_menu">
+            <Dropdown>
+                <button class="btn" title="Theme Settings">
+                    <i class="fa fa-paint-brush"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="themes_selector p-3" style="min-width: 280px;">
+                        <h6 class="mb-3">Theme Settings</h6>
+                        
+                        <!-- Theme Selector -->
+                        <div class="mb-3">
+                            <label class="form-label small">Select Theme</label>
+                            <select class="form-select theme_select"
+                                    t-on-change="onThemeSelect"
+                                    t-att-value="state.selectedTheme?.id or state.themes[0]?.id">
+                                <t t-foreach="state.themes" t-as="theme" t-key="theme.id">
+                                    <option 
+                                        t-att-value="theme.id"
+                                        t-att-selected="state.selectedTheme?.id === theme.id"
+                                    >
+                                        <t t-esc="theme.name"/>
+                                        <t t-if="theme.is_custom"> (Custom)</t>
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+                        
+                        <!-- Color Pickers -->
+                        <div class="color-pickers">
+                            <div class="row mb-2">
+                                <label class="col-7 col-form-label small">Main Color</label>
+                                <div class="col-5">
+                                    <input type="color" 
+                                           class="form-control form-control-color w-100"
+                                           t-att-value="state.selectedTheme?.theme_main_color || '#2B4CF2'"
+                                           t-on-change="(ev) => this.onColorChange('theme_main_color', ev)"/>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-2">
+                                <label class="col-7 col-form-label small">Font Color</label>
+                                <div class="col-5">
+                                    <input type="color" 
+                                           class="form-control form-control-color w-100"
+                                           t-att-value="state.selectedTheme?.theme_font_color || '#ffffff'"
+                                           t-on-change="(ev) => this.onColorChange('theme_font_color', ev)"/>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-2">
+                                <label class="col-7 col-form-label small">View Font Color</label>
+                                <div class="col-5">
+                                    <input type="color" 
+                                           class="form-control form-control-color w-100"
+                                           t-att-value="state.selectedTheme?.view_font_color || '#333333'"
+                                           t-on-change="(ev) => this.onColorChange('view_font_color', ev)"/>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-2">
+                                <label class="col-7 col-form-label small">Drawer Background</label>
+                                <div class="col-5">
+                                    <input type="color" 
+                                           class="form-control form-control-color w-100"
+                                           t-att-value="state.selectedTheme?.drawer_bg_color || '#7C5AB8'"
+                                           t-on-change="(ev) => this.onColorChange('drawer_bg_color', ev)"/>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Menu Type -->
+                        <div class="mb-3">
+                            <label class="form-label small">Menu Type</label>
+                            <select class="form-select menu_type_select"
+                                    t-on-change="onMenuTypeChange"
+                                    t-att-value="state.selectedTheme?.menu_type or 'drawer'">
+                                <option value="drawer" t-att-selected="state.selectedTheme?.menu_type === 'drawer'">
+                                    Drawer Menu
+                                </option>
+                                <option value="sidebar" t-att-selected="state.selectedTheme?.menu_type === 'sidebar'">
+                                    Sidebar Menu
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-primary flex-grow-1" t-on-click="onCreateTheme">
+                                <i class="fa fa-plus"/> New Theme
+                            </button>
+                            <button class="btn btn-sm btn-danger" 
+                                    t-att-disabled="!canDeleteTheme"
+                                    t-on-click="onDeleteTheme">
+                                <i class="fa fa-trash"/>
+                            </button>
+                        </div>
+                    </div>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+</templates>

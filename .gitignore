@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.pyo
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+node_modules/

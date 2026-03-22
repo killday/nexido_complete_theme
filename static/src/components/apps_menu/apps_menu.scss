@@ -1,0 +1,812 @@
+/* Nexidoo Apps Menu - Complete Styling */
+
+/* Menu Button */
+.nexidoo-apps-menu__button {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 0;
+    margin-right: 0.5rem;
+
+    i {
+        font-size: 1.25rem;
+    }
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+    }
+
+    &:focus,
+    &:active {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+    }
+}
+
+/* Common Container Styles */
+.nexidoo-app-menu-container {
+    position: fixed;
+    z-index: 30000; /* ensure sidebar and its submenus are above app content */
+    backdrop-filter: blur(10px);
+}
+
+/* Drawer Mode (Fullscreen) */
+.nexidoo-drawer-mode {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+        135deg,
+        var(--nexidoo-theme-main-color, #1e3a8a) 0%,
+        var(--nexidoo-drawer-bg-color, #3b82f6) 100%
+    );
+    overflow: auto;
+
+    .nexidoo-drawer-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 2rem 3rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nexidoo-drawer-title {
+        color: white;
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin: 0;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .nexidoo-drawer-actions {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .nexidoo-drawer-action-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+
+        i {
+            font-size: 1rem;
+        }
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1);
+        }
+    }
+
+    .nexidoo-drawer-close {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+
+        i {
+            font-size: 1.25rem;
+        }
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1);
+        }
+    }
+
+    .nexidoo-apps-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 2rem;
+        padding: 3rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .nexidoo-no-results {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.7);
+        padding: 5rem 2rem;
+
+        p {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+    }
+}
+
+/* Sidebar Mode (Left Panel) */
+.nexidoo-sidebar-mode {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    background: linear-gradient(
+        180deg,
+        var(--nexidoo-theme-main-color, #1e3a8a) 0%,
+        var(--nexidoo-drawer-bg-color, #3b82f6) 100%
+    );
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    animation: slideInLeft 0.3s ease;
+
+    .nexidoo-sidebar-backdrop {
+        position: fixed;
+        top: 0;
+        left: 260px;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(2px);
+        z-index: -1;
+    }
+
+    .nexidoo-sidebar-container {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .nexidoo-sidebar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem 1.25rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        flex-shrink: 0;
+    }
+
+    .nexidoo-sidebar-title {
+        color: white;
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .nexidoo-sidebar-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+
+        i {
+            font-size: 1rem;
+        }
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1);
+        }
+    }
+
+    .nexidoo-apps-list {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: visible; /* allow submenu to overflow to the right */
+        padding: 0.5rem 0;
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+
+            &:hover {
+                background: rgba(255, 255, 255, 0.3);
+            }
+        }
+    }
+
+    // WordPress-style compact menu items
+    .nexidoo-app-menu-item,
+    .o-app-menu-item {
+        display: flex;
+        flex-direction: row;
+        gap: 0.75rem;
+        padding: 0.625rem 1rem;
+        margin: 0.125rem 0.5rem;
+        border-radius: 8px;
+        background: transparent;
+        align-items: center;
+        justify-content: flex-start;
+        backdrop-filter: none;
+        cursor: pointer;
+        
+        &:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        &.active {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        
+        &.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        
+        &.drag-over {
+            background: rgba(74, 222, 128, 0.25) !important;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        a {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .position-relative {
+            position: static;
+        }
+        
+        &__icon {
+            width: 32px !important;
+            height: 32px !important;
+            flex-shrink: 0;
+        }
+        
+        &__name {
+            font-size: 0.875rem;
+            text-align: left;
+            -webkit-line-clamp: 1;
+            flex: 1;
+        }
+        
+        &__active {
+            display: none;
+        }
+    }
+    
+    // Sidebar app item wrapper with submenu tooltip
+    .nexidoo-sidebar-app-item-wrapper {
+        position: relative;
+        width: 100%;
+        z-index: 10;
+    }
+    
+    .nexidoo-sidebar-submenu {
+        position: fixed; /* fixed so it escapes other stacking contexts */
+        display: flex;
+        flex-direction: column; /* vertical list */
+        background: $bg_white; /* use theme background variable */
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        min-width: 200px;
+        max-width: 320px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+        z-index: 40000; /* above most UI elements */
+        animation: slideInRight 0.12s ease-out;
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    }
+
+    .nexidoo-sidebar-app-item-wrapper:hover .nexidoo-sidebar-submenu {
+        display: flex;
+    }
+
+    .nexidoo-sidebar-submenu-item {
+        padding: 10px 12px;
+        color: $f_color !important; /* use theme font color */
+        text-decoration: none;
+    }
+
+    .nexidoo-sidebar-submenu-item:hover {
+        background: rgba(0,0,0,0.03);
+    }
+    
+    .nexidoo-sidebar-submenu-item {
+        display: block;
+        padding: 0.75rem 1rem;
+        color: rgba(255, 255, 255, 0.85);
+        text-decoration: none;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        border-left: 3px solid transparent;
+        cursor: pointer;
+        
+        &:hover {
+            background: rgba(74, 222, 128, 0.2);
+            color: rgba(255, 255, 255, 1);
+            border-left-color: rgba(74, 222, 128, 0.6);
+            padding-left: 0.75rem;
+        }
+        
+        &:first-child {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    }
+    
+    // Folders in sidebar
+    .nexidoo-app-folder {
+        display: flex;
+        flex-direction: row;
+        gap: 0.75rem;
+        padding: 0.625rem 1rem;
+        margin: 0.125rem 0.5rem;
+        border-radius: 8px;
+        background: transparent;
+        align-items: center;
+        cursor: pointer;
+        
+        &:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        &.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+        
+        .nexidoo-folder-preview {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 2px;
+            padding: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            flex-shrink: 0;
+            
+            &-icon {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                border-radius: 2px;
+            }
+            
+            &-empty {
+                background: rgba(255, 255, 255, 0.1);
+                border-radius: 2px;
+            }
+        }
+        
+        .nexidoo-folder-name {
+            font-size: 0.875rem;
+            color: white;
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.4);
+            flex: 1;
+            text-align: left;
+        }
+    }
+
+    .nexidoo-no-results {
+        text-align: center;
+        color: rgba(255, 255, 255, 0.7);
+        padding: 3rem 1rem;
+
+        p {
+            font-size: 0.9rem;
+            margin: 0;
+        }
+    }
+}
+
+/* Animations */
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
+/* Body class when apps menu is open */
+body.o_apps_menu_opened {
+    overflow: hidden;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .nexidoo-drawer-mode {
+        .nexidoo-drawer-header {
+            padding: 1.5rem 1.5rem 1rem;
+        }
+
+        .nexidoo-drawer-title {
+            font-size: 1.5rem;
+        }
+
+        .nexidoo-apps-grid {
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 1.5rem;
+        }
+    }
+
+    .nexidoo-sidebar-mode {
+        width: 240px;
+
+        .nexidoo-sidebar-backdrop {
+            left: 240px;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .nexidoo-drawer-mode {
+        .nexidoo-apps-grid {
+            grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+            gap: 1rem;
+            padding: 1.5rem 1rem;
+        }
+    }
+
+    .nexidoo-sidebar-mode {
+        width: 100%;
+        max-width: 240px;
+    }
+}
+
+/* Folder Dialog - Improved responsive grid */
+.nexidoo-folder-apps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 1.25rem;
+    padding: 1.5rem;
+    min-height: 150px;
+    
+    .nexidoo-folder-app-wrapper {
+        position: relative;
+        cursor: grab;
+        transition: all 0.2s ease;
+        border-radius: 12px;
+        padding: 8px;
+        border: 2px dashed transparent;
+        
+        &:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        &:hover .nexidoo-folder-app-remove {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        &.dragging {
+            opacity: 0.4;
+            transform: scale(0.95);
+            cursor: grabbing;
+        }
+        
+        &.drag-over {
+            transform: scale(1.05);
+            background: rgba(74, 222, 128, 0.2);
+            box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.5);
+            border-color: rgba(74, 222, 128, 0.8);
+        }
+    }
+    
+    .nexidoo-folder-app-remove {
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: none;
+        background: #ef4444;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        font-size: 10px;
+        z-index: 10;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+        pointer-events: auto;
+        
+        &:hover {
+            background: #dc2626;
+            transform: scale(1.1) !important;
+        }
+    }
+    
+    .nexidoo-app-menu-item {
+        background: rgba(0, 0, 0, 0.03);
+        border-radius: 12px;
+        padding: 0.75rem 0.5rem;
+        transition: all 0.2s ease;
+        
+        &:hover {
+            background: rgba(0, 0, 0, 0.06);
+            transform: translateY(-2px);
+        }
+        
+        a {
+            color: #374151;
+        }
+        
+        .nexidoo-app-menu-item__icon {
+            width: 48px !important;
+            height: 48px !important;
+        }
+        
+        .nexidoo-app-menu-item__name {
+            font-size: 0.75rem;
+            color: #374151;
+            text-shadow: none;
+        }
+    }
+}
+
+.nexidoo-folder-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    color: #9ca3af;
+    text-align: center;
+    padding: 2rem;
+    
+    i {
+        opacity: 0.5;
+    }
+    
+    p {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+}
+
+/* Dragging states */
+.nexidoo-app-menu-item {
+    cursor: grab;
+    transition: all 0.2s ease;
+    
+    &.dragging {
+        opacity: 0.4;
+        transform: scale(0.95);
+        cursor: grabbing;
+    }
+    
+    &.drag-over {
+        transform: scale(1.05);
+        background: rgba(74, 222, 128, 0.3) !important;
+        border-radius: 12px;
+        box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.5);
+    }
+    
+    a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        color: inherit;
+    }
+}
+
+.nexidoo-app-folder.dragging {
+    opacity: 0.4;
+    transform: scale(0.95);
+}
+
+.nexidoo-app-folder.drag-over {
+    transform: scale(1.05);
+    background: rgba(74, 222, 128, 0.3) !important;
+    border-radius: 12px;
+    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.5);
+}
+
+.nexidoo-folder-drop-zone {
+    border-radius: 16px;
+    transition: all 0.2s ease;
+    
+    &.drag-over {
+        background: rgba(74, 222, 128, 0.15);
+        
+        .nexidoo-app-folder {
+            transform: scale(1.05);
+            background: rgba(74, 222, 128, 0.3) !important;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.5);
+        }
+    }
+}
+
+/* Folder Modal */
+.nexidoo-folder-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { 
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+    to { 
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.nexidoo-folder-modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+}
+
+.nexidoo-folder-modal-content {
+    position: relative;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
+    width: 100%;
+    max-width: 480px;
+    max-height: 80vh;
+    overflow: hidden;
+    z-index: 1;
+    animation: slideUp 0.3s ease;
+}
+
+.nexidoo-folder-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, var(--nexidoo-theme-main-color, #667eea) 0%, var(--nexidoo-theme-secondary-color, #764ba2) 100%);
+
+    h4 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: white;
+    }
+}
+
+.nexidoo-folder-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.35);
+        transform: scale(1.1);
+    }
+}
+
+.nexidoo-folder-modal-body {
+    max-height: calc(80vh - 70px);
+    overflow-y: auto;
+    
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    &::-webkit-scrollbar-track {
+        background: #f3f4f6;
+    }
+    
+    &::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+        
+        &:hover {
+            background: #9ca3af;
+        }
+    }
+}
+
+/* Responsive folder modal */
+@media (max-width: 540px) {
+    .nexidoo-folder-modal-content {
+        max-width: 100%;
+        max-height: 85vh;
+        border-radius: 20px 20px 0 0;
+        position: absolute;
+        bottom: 0;
+        animation: slideUpMobile 0.3s ease;
+    }
+    
+    @keyframes slideUpMobile {
+        from { 
+            transform: translateY(100%);
+        }
+        to { 
+            transform: translateY(0);
+        }
+    }
+    
+    .nexidoo-folder-apps-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

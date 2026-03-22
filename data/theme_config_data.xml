@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Nexidoo Default Theme (Blue Gradient) -->
+        <record id="nexidoo_theme_01" model="nexidoo.theme.config">
+            <field name="name">Nexidoo Default</field>
+            <field name="theme_main_color">#1e3a8a</field>
+            <field name="theme_font_color">#ffffff</field>
+            <field name="view_font_color">#333333</field>
+            <field name="drawer_bg_color">#3b82f6</field>
+            <field name="theme_active">True</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#1e3a8a", "theme_font_color": "#ffffff", "view_font_color": "#333333", "drawer_bg_color": "#3b82f6"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+        
+        <!-- Deep Purple Theme -->
+        <record id="nexidoo_theme_02" model="nexidoo.theme.config">
+            <field name="name">Deep Purple</field>
+            <field name="theme_main_color">#4E1A70</field>
+            <field name="theme_font_color">#ffffff</field>
+            <field name="view_font_color">#333333</field>
+            <field name="drawer_bg_color">#6A2C91</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#4E1A70", "theme_font_color": "#ffffff", "view_font_color": "#333333", "drawer_bg_color": "#6A2C91"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+        
+        <!-- Green Theme -->
+        <record id="nexidoo_theme_03" model="nexidoo.theme.config">
+            <field name="name">Fresh Green</field>
+            <field name="theme_main_color">#6fb702</field>
+            <field name="theme_font_color">#ffffff</field>
+            <field name="view_font_color">#333333</field>
+            <field name="drawer_bg_color">#87D428</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#6fb702", "theme_font_color": "#ffffff", "view_font_color": "#333333", "drawer_bg_color": "#87D428"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+        
+        <!-- Dark Theme -->
+        <record id="nexidoo_theme_04" model="nexidoo.theme.config">
+            <field name="name">Dark Mode</field>
+            <field name="theme_main_color">#404a5e</field>
+            <field name="theme_font_color">#ffffff</field>
+            <field name="view_font_color">#404a5e</field>
+            <field name="drawer_bg_color">#2C3446</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#404a5e", "theme_font_color": "#ffffff", "view_font_color": "#404a5e", "drawer_bg_color": "#2C3446"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+        
+        <!-- Orange Theme -->
+        <record id="nexidoo_theme_05" model="nexidoo.theme.config">
+            <field name="name">Bright Orange</field>
+            <field name="theme_main_color">#f39b12</field>
+            <field name="theme_font_color">#000000</field>
+            <field name="view_font_color">#333333</field>
+            <field name="drawer_bg_color">#F5AB35</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#f39b12", "theme_font_color": "#000000", "view_font_color": "#333333", "drawer_bg_color": "#F5AB35"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+    </data>
+</odoo>

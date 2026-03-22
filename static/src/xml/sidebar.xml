@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <!-- Sidebar XML templates -->
+    <t t-name="nexidoo_complete_theme.Sidebar">
+        <div class="o_sidebar" t-att-class="{ 'o_sidebar_open': isOpen }">
+            <div class="o_sidebar_header">
+                <img src="/nexidoo_complete_theme/static/src/img/logo.png" alt="Nexidoo" class="sidebar_logo"/>
+                <button class="btn btn-close" t-on-click="closeSidebar"/>
+            </div>
+            <div class="o_sidebar_content">
+                <t t-slot="default"/>
+            </div>
+        </div>
+    </t>
+</templates>

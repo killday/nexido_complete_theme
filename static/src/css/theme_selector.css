@@ -1,0 +1,242 @@
+/* Nexidoo Theme Selector Styling */
+
+/* Theme selector button in systray */
+.themes_selector_li {
+    position: relative;
+    list-style: none !important;
+    display: list-item;
+}
+
+.themes_selector_li::marker,
+.themes_selector_li::before {
+    display: none !important;
+    content: '' !important;
+}
+
+.themes_selector_button {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+}
+
+.themes_selector_button i.fa-paint-brush {
+    font-size: 18px;
+    color: #ffffff;
+    display: inline-block;
+}
+
+/* Theme selector dropdown (OWL popover now manages positioning/visibility) */
+.themes_selector {
+    display: block;
+    position: static;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    min-width: auto;
+    padding: 0;
+}
+
+/* Theme list selector */
+.themes_list {
+    margin-bottom: 15px;
+}
+
+.theme_select {
+    width: 100%;
+    padding: 8px 32px 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    background-position: right 10px center;
+}
+
+/* Theme data display */
+.theme_data {
+    margin-bottom: 15px;
+}
+
+.theme_extra,
+.theme-active {
+    display: none !important;
+}
+
+/* Legacy styles - keeping for backwards compatibility but hiding */
+/*.theme-active {
+    background: #28a745;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 3px;
+    display: inline-block;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.theme-active p {
+    margin: 0;
+}*/
+
+/* Theme name row */
+.row.name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 8px 0;
+}
+
+.row.name .cell:first-child {
+    flex: 0 0 100px;
+    font-weight: 600;
+    color: #555;
+}
+
+.row.name .cell:last-child {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.row.name input#name {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: white;
+}
+
+.row.name i {
+    cursor: pointer;
+    color: #666;
+    font-size: 16px;
+}
+
+.row.name i:hover {
+    color: #333;
+}
+
+/* Color selector rows */
+.color_selector {
+    margin-top: 15px;
+}
+
+.color_selector .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 8px 0;
+}
+
+.color_selector .row .cell:first-child {
+    flex: 0 0 120px;
+    font-weight: 500;
+    color: #555;
+}
+
+.color_selector .row .cell:last-child {
+    flex: 0 0 80px;
+}
+
+.color_selector .color {
+    width: 60px;
+    height: 35px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.color_selector .color:hover {
+    transform: scale(1.05);
+    border-color: #999;
+}
+
+/* Header buttons */
+.header_buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.header_buttons .cell {
+    flex: 1;
+    padding: 8px 12px;
+    text-align: center;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.button-create {
+    background: #28a745;
+    color: white;
+}
+
+.button-create:hover {
+    background: #218838;
+}
+
+.button-remove {
+    background: #dc3545;
+    color: white;
+}
+
+.button-remove:hover {
+    background: #c82333;
+}
+
+.button-apply {
+    background: #007bff;
+    color: white;
+}
+
+.button-apply:hover {
+    background: #0056b3;
+}
+
+.button-apply.fa-check::before {
+    margin-right: 5px;
+}
+
+/* Menu type selector */
+.row.menu_type {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e9ecef;
+}
+
+.row.menu_type .cell p {
+    font-weight: 500;
+    color: #333;
+}
+
+.menu_type_select {
+    width: fit-content;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background-color: white;
+    font-size: 13px;
+    cursor: pointer;
+    background-position: right 5px center;
+}
+
+.menu_type_select:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .themes_selector {
+        min-width: 300px;
+        right: -50px;
+    }
+}

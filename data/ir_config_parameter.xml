@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- System parameters -->
+        <record id="nexidoo_system_name" model="ir.config_parameter">
+            <field name="key">web.base.title</field>
+            <field name="value">Nexidoo</field>
+        </record>
+    </data>
+</odoo>

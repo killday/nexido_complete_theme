@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <template id="code_custom_layout" inherit_id="web.layout" name="Custom Layout">
+        <xpath expr="//meta[@http-equiv='X-UA-Compatible']" position="after">
+            <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no"/>
+            <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&amp;display=swap" rel="stylesheet"/>
+        </xpath>
+    </template>
+
+    <!-- Override browser theme color -->
+    <template id="nexidoo_webclient_bootstrap" inherit_id="web.webclient_bootstrap" name="Nexidoo Browser Theme Color">
+        <xpath expr="//meta[@name='theme-color']" position="replace">
+            <meta name="theme-color" t-att-content="session_info.get('user_theme_color') or '#2B4CF2'"/>
+        </xpath>
+        <!-- Early CSS variables for mobile before JS loads; insert after manifest link -->
+        <xpath expr="//link[@rel='manifest'][1]" position="after">
+            <t t-if="session_info.get('user_theme_color')">
+                <t t-set="_nexidoo_color" t-value="session_info.get('user_theme_color')"/>
+                <style>
+                    :root {
+                        --nexidoo-theme-main-color: <t t-esc="_nexidoo_color"/>;
+                        --nexidoo-drawer-bg-color: <t t-esc="_nexidoo_color"/>;
+                    }
+                </style>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

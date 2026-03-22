@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="nexidoo_complete_theme.AppMenuItem">
+        <div
+            t-att-class="className"
+            t-att-draggable="props.disableDrag ? 'false' : 'true'"
+            t-on-dragstart.stop="onDragStart"
+            t-on-dragend="onDragEnd"
+            t-on-dragover.prevent.stop="onDragOver"
+            t-on-dragleave="onDragLeave"
+            t-on-drop.prevent.stop="onDrop"
+        >
+            <!-- Use fa-ellipsis-v (vertical dots) which is compatible with FontAwesome 4.7 loaded in the page -->
+            <i t-if="props.showDragHandle" class="fa fa-ellipsis-v nexidoo-app-menu-item__drag-handle" aria-hidden="true" />
+            <a
+                role="button"
+                t-att-data-menu-xmlid="props.app.xmlid"
+                t-att-href="props.href"
+                t-on-click.stop="onClick"
+            >
+                <div
+                    class="position-relative nexidoo-app-item-wrapper"
+                    t-att-data-menu-xmlid="props.app.xmlid"
+                >
+                    <img
+                        class="nexidoo-app-menu-item__icon rounded-3"
+                        draggable="false"
+                        t-att-src="webIconData"
+                    />
+                    <i t-if="isActive" class="fa fa-check-circle nexidoo-app-menu-item__active" />
+                </div>
+                <span class="nexidoo-app-menu-item__name" t-att-title="props.app.name">
+                    <t t-out="props.app.name" />
+                </span>
+            </a>
+        </div>
+    </t>
+</templates>

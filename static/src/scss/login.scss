@@ -1,0 +1,147 @@
+/* 
+ * Nexidoo Modern Login Page - UniGenius Style
+ * Blue gradient background with clean card design
+ */
+
+// Modern gradient background
+body.bg-white, body.bg-100 {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%) !important;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+// Login container
+.container {
+    max-width: 440px !important;
+    padding: 20px;
+}
+
+// Modern card design
+.card {
+    background: white !important;
+    border: none !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+    animation: slideUp 0.5s ease-out;
+    
+    .card-body {
+        padding: 48px 40px !important;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Logo/Brand area
+.text-center img, .o_database_list_logo {
+    margin-bottom: 32px !important;
+}
+
+// Form inputs
+input.form-control, select.form-control {
+    padding: 12px 16px !important;
+    font-size: 15px !important;
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    transition: all 0.2s ease !important;
+    
+    &:focus {
+        outline: none !important;
+        border-color: #3b82f6 !important;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+    }
+}
+
+// Labels
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    margin-bottom: 8px;
+}
+
+// Login button
+.btn-primary {
+    width: 100%;
+    padding: 14px 24px !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    color: white !important;
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%) !important;
+    border: none !important;
+    border-radius: 8px !important;
+    cursor: pointer;
+    transition: all 0.3s ease !important;
+    margin-top: 8px;
+    
+    &:hover, &:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4) !important;
+        background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important;
+    }
+    
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+// Alert messages
+.alert {
+    border-radius: 8px !important;
+    margin-bottom: 20px;
+}
+
+.alert-danger {
+    background: #fef2f2 !important;
+    border: 1px solid #fecaca !important;
+    color: #dc2626 !important;
+}
+
+.alert-info {
+    background: #f0f9ff !important;
+    border: 1px solid #bae6fd !important;
+    color: #0369a1 !important;
+}
+
+// Footer
+.o_login_footer, .text-center small {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 13px !important;
+    color: #64748b !important;
+}
+
+// Database list styling
+.list-group-item {
+    border: 2px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+    
+    &:hover {
+        border-color: #3b82f6 !important;
+        background-color: #f0f9ff !important;
+    }
+}
+
+// Responsive
+@media (max-width: 480px) {
+    .card .card-body {
+        padding: 32px 24px !important;
+    }
+}
+

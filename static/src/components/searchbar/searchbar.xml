@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <t t-name="nexidoo_complete_theme.AppsMenuSearchBar">
+        <div class="nexidoo-search-container">
+            <div class="nexidoo-search-wrapper">
+                <i class="fa fa-search nexidoo-search-icon" />
+                <input
+                    type="text"
+                    class="nexidoo-search-input"
+                    placeholder="Search apps or menu items..."
+                    t-model="state.searchValue"
+                    t-on-input="onInput"
+                    t-on-keydown="onKeydown"
+                    t-ref="searchInput"
+                    autocomplete="off"
+                />
+                <button
+                    t-if="state.searchValue"
+                    class="nexidoo-search-clear"
+                    t-on-click="clear"
+                    type="button"
+                >
+                    <i class="fa fa-times" />
+                </button>
+            </div>
+
+            <!-- Search Results -->
+            <div t-if="state.hasResults and hasItemsToDisplay" class="nexidoo-search-results" t-ref="searchItems">
+                <!-- Root Items (Apps) -->
+                <div t-if="state.rootItems.length > 0" class="nexidoo-search-section">
+                    <div class="nexidoo-search-section-title">Applications</div>
+                    <div class="nexidoo-search-items">
+                        <div
+                            t-foreach="state.rootItems"
+                            t-as="item"
+                            t-key="item.id"
+                            t-att-class="'nexidoo-search-item ' + (item_index === state.offset ? 'highlight' : '')"
+                        >
+                            <a
+                                href="#"
+                                class="search-item__link"
+                                t-att-data-menu-id="item.id"
+                                t-on-click.prevent="() => this.props.onSearch(this.props.apps.filter(a => a.id === item.id))"
+                            >
+                                <img
+                                    t-if="item.webIconData"
+                                    class="search-item__icon"
+                                    t-att-src="item.webIconData"
+                                    alt="Icon"
+                                />
+                                <span class="search-item__name" t-esc="item.displayName" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submenu Items -->
+                <div t-if="state.subItems.length > 0" class="nexidoo-search-section">
+                    <div class="nexidoo-search-section-title">Menu Items</div>
+                    <div class="nexidoo-search-items">
+                        <div
+                            t-foreach="state.subItems"
+                            t-as="item"
+                            t-key="'submenu_' + item.id"
+                            t-att-class="'nexidoo-search-item ' + (state.rootItems.length + item_index === state.offset ? 'highlight' : '')"
+                        >
+                            <a
+                                href="#"
+                                class="search-item__link"
+                                t-att-data-menu-id="item.id"
+                                t-on-click.prevent="() => this.onSubMenuItemClick(item)"
+                            >
+                                <span class="search-item__breadcrumb" t-esc="item.displayName" />
+                                <span t-if="item.appName" class="search-item__app" t-esc="getAppLabel(item)" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Results -->
+            <div t-if="state.hasResults and totalItemsCount === 0" class="nexidoo-search-no-results">
+                <i class="fa fa-search fa-2x mb-2 opacity-50" />
+                <p>No results found</p>
+            </div>
+        </div>
+    </t>
+</templates>

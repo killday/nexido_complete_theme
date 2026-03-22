@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default Nexidoo Theme -->
+        <record id="nexidoo_default_theme" model="nexidoo.theme">
+            <field name="name">Nexidoo Default</field>
+            <field name="active">true</field>
+            <field name="primary_color">#2B4CF2</field>
+            <field name="secondary_color">#4E1A70</field>
+            <field name="text_color">#333333</field>
+            <field name="company_name">Nexidoo</field>
+            <field name="login_background_type">color</field>
+            <field name="login_background_color">#4E1A70</field>
+        </record>
+        
+        <!-- Favicon attachment for reference -->
+        <record id="favicon_attachment" model="ir.attachment">
+            <field name="name">Nexidoo Favicon</field>
+            <field name="datas" type="base64" file="nexidoo_complete_theme/static/src/img/favicon.ico"/>
+            <field name="type">binary</field>
+            <field name="description">Nexidoo Favicon</field>
+        </record>
+        
+        <!-- Logo attachment for reference -->
+        <record id="logo_attachment" model="ir.attachment">
+            <field name="name">Nexidoo Logo</field>
+            <field name="datas" type="base64" file="nexidoo_complete_theme/static/src/img/logo.png"/>
+            <field name="type">binary</field>
+            <field name="description">Nexidoo Logo</field>
+        </record>
+    </data>
+</odoo>

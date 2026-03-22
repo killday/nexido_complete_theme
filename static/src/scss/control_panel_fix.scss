@@ -1,0 +1,115 @@
+/* Fix for broken control panel search/filter elements */
+
+/* Fix search icon - ensure it's visible */
+.o_searchview_icon.oi-search {
+    display: inline-block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    font-size: 1rem;
+}
+
+/* Fix facet label height - prevent shrinking */
+.o_searchview_facet_label {
+    min-height: 28px !important;
+    height: auto !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 0.25rem 0.5rem !important;
+}
+
+/* Fix settings icon positioning - should be on LEFT overlaying filter icon */
+.o_searchview_facet_label {
+    position: relative;
+    
+    /* Filter icon (default state) */
+    > i.fa-filter {
+        display: inline-block;
+        opacity: 1;
+        transition: opacity 0.2s ease;
+    }
+    
+    /* Settings icon overlay (appears on LEFT on hover) */
+    > span.position-absolute {
+        left: 0 !important;
+        right: auto !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        pointer-events: none;
+        
+        > i.fa-cog {
+            display: inline-block;
+        }
+    }
+    
+    /* On hover: hide filter icon, show settings icon */
+    &:hover {
+        > i.fa-filter {
+            opacity: 0;
+        }
+        
+        > span.position-absolute {
+            opacity: 1 !important;
+            pointer-events: auto;
+        }
+    }
+}
+
+/* Fix facet container alignment */
+.o_searchview_facet {
+    min-height: 28px !important;
+    height: auto !important;
+    
+    .o_facet_values {
+        min-height: 28px !important;
+        line-height: normal !important;
+        
+        small.o_facet_value {
+            line-height: 1.5 !important;
+            padding: 0.25rem 0 !important;
+        }
+    }
+}
+
+/* Fix search input alignment */
+.o_searchview_input_container {
+    align-items: center !important;
+    min-height: 32px !important;
+    
+    .o_searchview_input {
+        min-height: 28px !important;
+        line-height: normal !important;
+    }
+}
+
+/* Fix searchview container */
+.o_searchview.form-control {
+    min-height: 38px !important;
+    height: auto !important;
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+}
+
+/* Fix opacity trigger for facet hover effect */
+.opacity-trigger-hover {
+    .opacity-100-hover {
+        opacity: 0 !important;
+        transition: opacity 0.2s ease !important;
+    }
+    
+    &:hover {
+        .opacity-100-hover {
+            opacity: 1 !important;
+        }
+    }
+}
+
+/* Ensure button icons are visible */
+.o_searchview button {
+    i {
+        display: inline-block !important;
+        visibility: visible !important;
+    }
+}

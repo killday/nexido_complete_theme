@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nexidoo_theme_user,Nexidoo Theme User Access,model_nexidoo_theme,base.group_user,1,1,1,1
+access_nexidoo_theme_config_user,Nexidoo Theme Config User Access,model_nexidoo_theme_config,base.group_user,1,1,1,1
+access_user_app_position_user,User App Position User Access,model_user_app_position,base.group_user,1,1,1,1
+access_app_folder_user,App Folder User Access,model_app_folder,base.group_user,1,1,1,1
+access_res_users_theme_read,Res Users Theme Read Access,base.model_res_users,base.group_user,1,1,0,0

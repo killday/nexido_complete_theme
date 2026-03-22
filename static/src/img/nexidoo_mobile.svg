@@ -1,0 +1,6 @@
+# This is a placeholder file that should be replaced with an actual image
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="600" viewBox="0 0 300 600">
+  <rect width="300" height="600" fill="#00a09d" />
+  <rect x="25" y="50" width="250" height="500" fill="#ffffff" />
+  <text x="85" y="300" font-family="Arial" font-size="24" fill="#00a09d">Nexidoo Mobile</text>
+</svg>

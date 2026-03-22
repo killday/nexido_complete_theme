@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <!-- Override web.NavBar.AppsMenu to use our custom component -->
+    <t t-name="web.NavBar.AppsMenu" t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//Dropdown" position="replace">
+            <AppsMenu />
+        </xpath>
+    </t>
+
+    <!-- Apps Menu Template -->
+    <t t-name="nexidoo_complete_theme.AppsMenu">
+        <div class="nexidoo-apps-menu">
+            <button
+                class="nexidoo-apps-menu__button"
+                title="Apps Menu"
+                data-hotkey="h"
+                t-on-click.stop="onMenuClick"
+            >
+                <i class="oi oi-apps" />
+            </button>
+            
+            <!-- Drawer Mode (fullscreen overlay) -->
+            <div t-if="state.open and isDrawer" class="nexidoo-app-menu-container nexidoo-drawer-mode">
+                <div class="nexidoo-drawer-header">
+                    <h2 class="nexidoo-drawer-title">Applications</h2>
+                    <div class="nexidoo-drawer-actions">
+                        <button class="nexidoo-drawer-action-btn" t-on-click="createNewFolder" title="Create Folder">
+                            <i class="fa fa-folder-plus" />
+                        </button>
+                        <button class="nexidoo-drawer-close" t-on-click="() => this.setOpenState(false)">
+                            <i class="fa fa-times" />
+                        </button>
+                    </div>
+                </div>
+
+                <AppsMenuSearchBar 
+                    apps="sortedApps" 
+                    allApps="allAppsSorted"
+                    onSearch.bind="onSearch" 
+                />
+
+                <div class="nexidoo-apps-grid">
+                    <t t-foreach="displayItems" t-as="item" t-key="item.type + '_' + item.data.id">
+                        <t t-if="item.type === 'folder'">
+                            <div
+                                class="nexidoo-folder-drop-zone"
+                                t-on-dragover.prevent.stop="(ev) => this.onFolderZoneDragOver(ev)"
+                                t-on-dragleave="(ev) => this.onFolderZoneDragLeave(ev)"
+                                t-on-drop.prevent.stop="(ev) => this.onDrop(item, ev)"
+                            >
+                                <AppFolder 
+                                    folder="item.data"
+                                    apps="apps"
+                                    onClick.bind="onFolderClick"
+                                    onDragStart.bind="(folder, ev) => this.onDragStart(item, ev)"
+                                    onDragEnd.bind="onDragEnd"
+                                />
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <AppMenuItem 
+                                app="item.data" 
+                                currentApp="currentApp"
+                                href="getMenuItemHref(item.data)"
+                                onClick.bind="onNavBarDropdownItemSelection"
+                                onDragStart.bind="(app, ev) => this.onDragStart(item, ev)"
+                                onDragEnd.bind="onDragEnd"
+                                onDragOver.bind="(app, ev) => this.onAppDragOver(app, ev)"
+                                onDragLeave.bind="(app, ev) => this.onAppDragLeave(app, ev)"
+                                onDrop.bind="(app, ev) => this.onDrop(item, ev)"
+                            />
+                        </t>
+                    </t>
+                </div>
+
+                <div t-if="state.filteredApps.length === 0 and state.folders.length === 0" class="nexidoo-no-results">
+                    <i class="fa fa-search fa-3x mb-3 opacity-50" />
+                    <p>No applications found</p>
+                </div>
+            </div>
+            
+            <!-- Sidebar Mode (left sidebar) -->
+            <div t-if="state.open and isSidebar" class="nexidoo-app-menu-container nexidoo-sidebar-mode">
+                <div class="nexidoo-sidebar-header">
+                    <h3 class="nexidoo-sidebar-title">Apps</h3>
+                    <button class="nexidoo-sidebar-close" t-on-click="() => this.setOpenState(false)">
+                        <i class="fa fa-times" />
+                    </button>
+                </div>
+
+                <AppsMenuSearchBar 
+                    apps="allAppsSorted" 
+                    onSearch.bind="onSearch" 
+                />
+
+                <div class="nexidoo-apps-list">
+                    <!-- Apps -->
+                    <t t-foreach="state.filteredApps" t-as="app" t-key="app.id">
+                        <div class="nexidoo-sidebar-app-item-wrapper" t-on-mouseenter="(ev) => this.onAppHover(app.id, ev)" t-on-mouseleave="(ev) => this.onAppUnhover(ev)">
+                            <AppMenuItem 
+                                app="app" 
+                                currentApp="currentApp"
+                                href="getMenuItemHref(app)"
+                                onClick.bind="onNavBarDropdownItemSelection"
+                                showDragHandle="true"
+                                onDragStart.bind="(a, ev) => this.onDragStart({type: 'app', data: a}, ev)"
+                                onDragEnd.bind="onDragEnd"
+                                onDragOver.bind="(a, ev) => this.onAppDragOver(a, ev)"
+                                onDragLeave.bind="(a, ev) => this.onAppDragLeave(a, ev)"
+                                onDrop.bind="(a, ev) => this.onDrop({type: 'app', data: a}, ev)"
+                            />
+                            
+                            <!-- Submenu Tooltip on Hover -->
+                            <div t-if="state.hoverApp === app.id and hasSubmenus(app)" class="nexidoo-sidebar-submenu" t-att-style="submenuStyle" t-on-mouseenter="(ev) => this.onSubmenuEnter(ev)" t-on-mouseleave="(ev) => this.onSubmenuLeave(ev)">
+                                <t t-foreach="getFirstLevelSubmenus(app)" t-as="submenu" t-key="submenu.id">
+                                    <a
+                                        href="#"
+                                        class="nexidoo-sidebar-submenu-item"
+                                        t-att-href="getMenuItemHref(submenu)"
+                                        t-on-click.prevent="(ev) => this.menuService.selectMenu(submenu)"
+                                    >
+                                        <t t-esc="submenu.name" />
+                                    </a>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+
+                <div t-if="state.filteredApps.length === 0" class="nexidoo-no-results">
+                    <i class="fa fa-search fa-2x mb-2 opacity-50" />
+                    <p class="small">No apps found</p>
+                </div>
+            </div>
+
+            <!-- Folder Dialog -->
+            <div t-if="state.openFolder" class="nexidoo-folder-modal">
+                <div class="nexidoo-folder-modal-backdrop" t-on-click="() => this.closeFolderDialog()" />
+                <div class="nexidoo-folder-modal-content">
+                    <div class="nexidoo-folder-modal-header">
+                        <h4><t t-esc="state.openFolder.name" /></h4>
+                        <button class="nexidoo-folder-modal-close" t-on-click="() => this.closeFolderDialog()">
+                            <i class="fa fa-times" />
+                        </button>
+                    </div>
+                    <div class="nexidoo-folder-modal-body">
+                        <div class="nexidoo-folder-apps-grid">
+                            <t t-foreach="state.openFolder.app_ids" t-as="appId" t-key="appId">
+                                <t t-set="app" t-value="apps.find(a => a.id === appId)" />
+                                <t t-if="app">
+                                    <div 
+                                        class="nexidoo-folder-app-wrapper"
+                                        draggable="true"
+                                        t-on-dragstart.stop="(ev) => this.onFolderAppDragStart(appId, ev)"
+                                        t-on-dragend="(ev) => this.onFolderAppDragEnd(ev)"
+                                        t-on-dragover.prevent.stop="(ev) => this.onFolderAppDragOver(ev)"
+                                        t-on-dragleave="(ev) => this.onFolderAppDragLeave(ev)"
+                                        t-on-drop.prevent.stop="(ev) => this.onFolderAppDrop(appId, ev)"
+                                    >
+                                        <button 
+                                            class="nexidoo-folder-app-remove" 
+                                            t-on-click.stop="(ev) => this.removeAppFromFolder(appId)"
+                                            title="Remove from folder"
+                                        >
+                                            <i class="fa fa-times" />
+                                        </button>
+                                        <AppMenuItem 
+                                            app="app" 
+                                            currentApp="currentApp"
+                                            href="getMenuItemHref(app)"
+                                            onClick.bind="onFolderAppClick"
+                                            disableDrag="true"
+                                        />
+                                    </div>
+                                </t>
+                            </t>
+                        </div>
+                        <div t-if="state.openFolder.app_ids.length === 0" class="nexidoo-folder-empty">
+                            <i class="fa fa-inbox fa-3x mb-3" />
+                            <p>Drag apps here to add them to this folder</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

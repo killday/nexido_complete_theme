@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+# Copyright 2016 LasLabs Inc.
+# Copyright 2018-2020 Onestein (<http://www.onestein.eu>)
+# Copyright 2023 Le Filament (https://le-filament.com)
+# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
+
+from lxml import etree
+from odoo import api, models
+
+
+class ResConfigSettings(models.TransientModel):
+    """
+    Hide enterprise upgrade settings in configuration pages
+    """
+    _inherit = "res.config.settings"
+
+    @api.model
+    def get_views(self, views, options=None):
+        """
+        Override to hide settings related to enterprise features.
+        
+        This method modifies the form view for settings to hide options
+        that require enterprise version of Odoo (upgrade_boolean widgets).
+        """
+        result = super().get_views(views, options)
+
+        if "form" not in result.get("views", {}):
+            return result
+
+        doc = etree.XML(result["views"]["form"]["arch"])
+
+        # Hide all setting boxes containing upgrade_boolean widgets
+        self._hide_enterprise_settings(doc)
+
+        # Hide empty setting containers and their headings
+        self._hide_empty_containers(doc)
+
+        # Update the form view architecture with the modified XML
+        result["views"]["form"]["arch"] = etree.tostring(doc, encoding='unicode')
+        return result
+
+    def _hide_enterprise_settings(self, doc):
+        """
+        Hide all setting boxes containing upgrade_boolean widgets.
+        These are settings that prompt users to upgrade to enterprise.
+        """
+        # Find all setting boxes with upgrade_boolean widgets
+        query = (
+            "//div[contains(@class, 'o_setting_box')]"
+            "[.//field[@widget='upgrade_boolean']]"
+        )
+        for setting_box in doc.xpath(query):
+            setting_box.attrib["class"] = setting_box.attrib.get("class", "") + " d-none"
+
+    def _hide_empty_containers(self, doc):
+        """
+        Hide containers that no longer have any visible setting boxes.
+        Also hides their associated headings.
+        """
+        # Find containers with no visible setting boxes
+        empty_container_query = (
+            "//div[contains(@class, 'o_settings_container')]"
+            "[not(.//div[contains(@class, 'o_setting_box') "
+            "and not(contains(@class, 'd-none'))])]"
+        )
+
+        for empty_container in doc.xpath(empty_container_query):
+            # If there's a heading before the container, hide it too
+            prev_element = empty_container.getprevious()
+            if prev_element is not None and prev_element.tag == "h2":
+                prev_element.attrib["class"] = prev_element.attrib.get("class", "") + " d-none"
+            # Hide the empty container
+            empty_container.attrib["class"] = empty_container.attrib.get("class", "") + " d-none"

@@ -1,0 +1,79 @@
+/* 
+ * Nexidoo theme variables - all theme-specific colors and dimensions
+ * should be defined here for easy customization
+ */
+
+// Derived Nexidoo palette — change only $nexidoo-primary and $nexidoo-secondary
+// The rest is generated to produce a professional, harmonious color plate.
+//linear-gradient(135deg, #4e1a70, #2b4cf2 75%)
+$nexidoo-primary: #2b4cf2 !default;
+$nexidoo-secondary: #4e1a70 !default;
+
+// Base text colors used for contrast decisions
+$nexidoo-text: #212529 !default;
+$nexidoo-text-inverse: #ffffff !default;
+
+// Helpers
+$__contrast-threshold: 50%;
+
+// Primary variants
+$nexidoo-primary-light: lighten($nexidoo-primary, 20%);
+$nexidoo-primary-lighter: lighten($nexidoo-primary, 40%);
+$nexidoo-primary-dark: darken($nexidoo-primary, 12%);
+$nexidoo-primary-darker: darken($nexidoo-primary, 24%);
+$nexidoo-primary-muted: desaturate(lighten($nexidoo-primary, 30%), 15%);
+$nexidoo-primary-contrast: if(lightness($nexidoo-primary) > $__contrast-threshold, $nexidoo-text, $nexidoo-text-inverse);
+
+// Secondary variants
+$nexidoo-secondary-light: lighten($nexidoo-secondary, 18%);
+$nexidoo-secondary-lighter: lighten($nexidoo-secondary, 36%);
+$nexidoo-secondary-dark: darken($nexidoo-secondary, 12%);
+$nexidoo-secondary-darker: darken($nexidoo-secondary, 24%);
+$nexidoo-secondary-muted: desaturate(lighten($nexidoo-secondary, 30%), 15%);
+$nexidoo-secondary-contrast: if(lightness($nexidoo-secondary) > $__contrast-threshold, $nexidoo-text, $nexidoo-text-inverse);
+
+// Accent derived from a tasteful mix of primary and secondary
+$nexidoo-accent: mix($nexidoo-primary, $nexidoo-secondary, 30%);
+$nexidoo-accent-dark: darken($nexidoo-accent, 10%);
+$nexidoo-accent-muted: desaturate(lighten($nexidoo-accent, 25%), 10%);
+
+// Complementary / supporting tones (analogous/complement for UI states)
+$nexidoo-complement: adjust-hue($nexidoo-primary, 180deg);
+$nexidoo-complement-muted: desaturate(lighten($nexidoo-complement, 30%), 20%);
+
+// Neutral backgrounds derived to keep UI balanced while respecting brand
+$nexidoo-background: #f7f7f7 !default;
+$nexidoo-background-light: #ffffff !default;
+$nexidoo-background-dark: darken($nexidoo-background, 6%);
+
+// Status colors (kept standard but can be overridden by theme manager)
+$nexidoo-success: #28a745 !default;
+$nexidoo-info: #17a2b8 !default;
+$nexidoo-warning: #ffc107 !default;
+$nexidoo-danger: #dc3545 !default;
+
+// Utility derived values
+$nexidoo-border: lighten($nexidoo-primary, 44%);
+$nexidoo-shadow-color: rgba($nexidoo-primary-dark, 0.12);
+
+// Export a few convenience aliases (kept for Odoo variable mapping)
+$nexidoo-text-inverse: $nexidoo-text-inverse !default;
+
+// Redefine Odoo's standard variables to match our theme
+$o-brand-odoo: $nexidoo-primary;
+$o-brand-primary: $nexidoo-primary;
+$o-brand-secondary: $nexidoo-secondary;
+$o-enterprise-color: $nexidoo-primary;
+$o-enterprise-primary-color: $nexidoo-primary;
+
+// Navbar
+$o-navbar-height: 46px;
+$o-navbar-background: $nexidoo-primary;
+$o-navbar-color: $nexidoo-text-inverse;
+
+// Fallback shadows
+$o-dropdown-box-shadow: 0 1rem 1.1rem rgba(#000, 0.1) !default;
+
+// Login page
+$login-background-color: $nexidoo-background;
+$login-form-background-color: $nexidoo-background-light;

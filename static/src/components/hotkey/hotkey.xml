@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates>
+    <!-- Hotkey extensions -->
+    <t t-name="nexidoo_complete_theme.HotkeyHelp">
+        <div class="o_hotkey_help">
+            <span class="o_hotkey_key" t-esc="hotkey"/>
+        </div>
+    </t>
+</templates>
