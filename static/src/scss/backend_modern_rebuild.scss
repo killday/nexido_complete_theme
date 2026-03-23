@@ -1,0 +1,565 @@
+/*
+ * Modern backend UX rebuild layer
+ * Loaded last to normalize spacing, sizing, and component rhythm.
+ * Intentionally avoids main menu/drawer color and structure changes.
+ */
+
+:root {
+    --nx-space-1: 0.25rem;
+    --nx-space-2: 0.5rem;
+    --nx-space-3: 0.75rem;
+    --nx-space-4: 1rem;
+    --nx-space-5: 1.25rem;
+    --nx-space-6: 1.5rem;
+
+    --nx-radius-sm: 8px;
+    --nx-radius-md: 12px;
+    --nx-radius-lg: 16px;
+
+    --nx-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06);
+    --nx-shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+
+    --nx-control-height: 38px;
+    --nx-control-height-lg: 42px;
+}
+
+.o_web_client {
+    .o_action_manager .o_action {
+        padding: var(--nx-space-4);
+    }
+
+    .o_content {
+        padding: 0;
+    }
+}
+
+/* Card rhythm */
+.o_control_panel,
+.o_form_view .o_form_sheet_bg,
+.o_kanban_view .o_kanban_record,
+.modal-content,
+.o_search_panel {
+    border-radius: var(--nx-radius-md);
+}
+
+/* Buttons and controls */
+.o_web_client .btn {
+    height: auto !important;
+    min-height: var(--nx-control-height);
+    padding: 0.45rem 0.9rem !important;
+    border-radius: 10px !important;
+    line-height: 1.25 !important;
+    font-weight: 500 !important;
+}
+
+.o_web_client .btn-sm,
+.o_web_client .btn-group-sm > .btn {
+    min-height: 32px;
+    padding: 0.3rem 0.65rem !important;
+    border-radius: 8px !important;
+}
+
+.o_web_client .btn-lg,
+.o_web_client .btn-group-lg > .btn {
+    min-height: var(--nx-control-height-lg);
+}
+
+.o_web_client .form-control,
+.o_web_client .o_input,
+.o_web_client .o-autocomplete--input,
+.o_web_client .o_field_widget input,
+.o_web_client .o_field_widget textarea,
+.o_web_client .o_field_widget select,
+.o_web_client .o_searchview {
+    min-height: var(--nx-control-height);
+    border-radius: 10px;
+}
+
+.o_web_client textarea.form-control,
+.o_web_client .o_field_widget textarea {
+    min-height: 84px;
+}
+
+/* Control panel */
+.o_control_panel {
+    margin: var(--nx-space-4) var(--nx-space-4) 0 var(--nx-space-4);
+    padding: var(--nx-space-3) var(--nx-space-4);
+    box-shadow: var(--nx-shadow-sm);
+
+    .o_cp_top,
+    .o_cp_bottom {
+        gap: var(--nx-space-2);
+    }
+
+    .breadcrumb {
+        margin-bottom: 0;
+        gap: 0.15rem;
+    }
+
+    .o_cp_buttons {
+        gap: var(--nx-space-2);
+    }
+}
+
+/* Search and facets */
+.o_searchview {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--nx-space-1);
+    padding: 3px 30px 3px 8px;
+}
+
+.o_searchview .o_searchview_facet {
+    margin: 2px;
+    border-radius: 999px;
+}
+
+.o_searchview .o_searchview_input_container {
+    min-width: 180px;
+    flex: 1 1 220px;
+}
+
+.o_searchview .o_searchview_input {
+    min-height: 30px;
+}
+
+.o_facet_remove.oi.oi-close.btn.btn-link {
+    margin: 0 !important;
+    align-self: center;
+}
+
+/* Form layout */
+.o_form_view {
+    .o_form_sheet_bg {
+        padding: var(--nx-space-5);
+    }
+
+    .o_form_sheet {
+        max-width: 1220px !important;
+        margin: 0 auto;
+        border-radius: var(--nx-radius-lg);
+        box-shadow: var(--nx-shadow-sm);
+    }
+
+    .o_group {
+        row-gap: var(--nx-space-3);
+    }
+
+    .o_group .o_form_label {
+        padding-top: 0.45rem;
+    }
+
+    .o_notebook {
+        margin-top: var(--nx-space-4);
+    }
+
+    .o_form_statusbar {
+        padding: 0.45rem 0.75rem;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.025);
+    }
+
+    .o_form_statusbar .o_statusbar_status > .o_arrow_button {
+        min-height: 34px;
+        line-height: 1.2;
+    }
+}
+
+/* List view density and readability */
+.o_list_view {
+    .o_list_table {
+        border-collapse: separate;
+        border-spacing: 0;
+
+        thead th {
+            padding: 0.7rem 0.75rem;
+            font-weight: 600;
+        }
+
+        tbody td {
+            padding: 0.62rem 0.75rem;
+            vertical-align: middle;
+        }
+
+        tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+    }
+}
+
+/* Kanban cards */
+.o_kanban_view {
+    .o_kanban_record {
+        border: 1px solid rgba(0, 0, 0, 0.06);
+        box-shadow: var(--nx-shadow-sm);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .o_kanban_record:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--nx-shadow-md);
+    }
+}
+
+/* Dialog polish */
+.modal-content {
+    border: 0;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+}
+
+.modal-header,
+.modal-body,
+.modal-footer {
+    padding-left: var(--nx-space-5);
+    padding-right: var(--nx-space-5);
+}
+
+.modal-header {
+    padding-top: var(--nx-space-4);
+    padding-bottom: var(--nx-space-3);
+}
+
+.modal-body {
+    padding-top: var(--nx-space-3);
+    padding-bottom: var(--nx-space-4);
+}
+
+.modal-footer {
+    padding-top: var(--nx-space-3);
+    padding-bottom: var(--nx-space-4);
+}
+
+/* Chatter ergonomics */
+.o_FormRenderer_chatterContainer,
+.o-mail-Chatter {
+    border-radius: var(--nx-radius-md);
+}
+
+.o_FormRenderer_chatterContainer .o_Chatter,
+.o-mail-Chatter .o_Chatter {
+    padding: var(--nx-space-3);
+}
+
+.o_ChatterTopbar {
+    min-height: 44px;
+    padding: 0 var(--nx-space-2);
+}
+
+/* Small screens */
+@media (max-width: 991.98px) {
+    .o_web_client .o_action_manager .o_action {
+        padding: var(--nx-space-3);
+    }
+
+    .o_control_panel {
+        margin: var(--nx-space-3) var(--nx-space-3) 0 var(--nx-space-3);
+        padding: var(--nx-space-2) var(--nx-space-3);
+    }
+
+    .o_form_view .o_form_sheet_bg {
+        padding: var(--nx-space-3);
+    }
+
+    .o_form_view .o_form_sheet {
+        border-radius: 12px;
+    }
+
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding-left: var(--nx-space-4);
+        padding-right: var(--nx-space-4);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .o_web_client .btn {
+        min-height: 36px;
+        padding: 0.4rem 0.75rem !important;
+    }
+
+    .o_searchview {
+        padding-right: 26px;
+    }
+
+    .o_control_panel .o_cp_bottom {
+        row-gap: var(--nx-space-2);
+    }
+
+    .o_list_view .o_list_table thead th,
+    .o_list_view .o_list_table tbody td {
+        padding-left: 0.55rem;
+        padding-right: 0.55rem;
+    }
+}
+
+/* ============================================================================
+   Settings Pages Modernization (module settings e.g., asterisk_plus.settings)
+   ============================================================================ */
+
+.o_base_settings {
+    background-color: #f8f9fa;
+    padding: var(--nx-space-4);
+
+    .o_setting_container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: var(--nx-space-5);
+        padding: 0;
+
+        /* Settings tab navigation */
+        .settings_tab {
+            display: flex;
+            flex-direction: column;
+            gap: var(--nx-space-2);
+            flex: 0 0 200px;
+            min-width: 150px;
+
+            .tab {
+                padding: var(--nx-space-2) var(--nx-space-3);
+                border: 1px solid #e0e6f2;
+                border-radius: 8px;
+                background-color: white;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                font-weight: 500;
+                color: #555b6d;
+
+                &:hover {
+                    background-color: #f0f5ff;
+                    border-color: #2b4cf2;
+                }
+
+                &.selected {
+                    background: linear-gradient(135deg, #2b4cf2 0%, #3b82f6 100%);
+                    color: white;
+                    border-color: transparent;
+                    box-shadow: 0 4px 12px rgba(43, 76, 242, 0.2);
+                }
+            }
+        }
+
+        /* Settings content area */
+        .settings {
+            flex: 1 1 600px;
+            min-width: 400px;
+
+            > .app_settings_block {
+                margin-bottom: var(--nx-space-5);
+
+                &:last-child {
+                    margin-bottom: 0;
+                }
+
+                /* Settings blocks */
+                .o_settings_container {
+                    display: block;
+
+                    .o_setting_box {
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: var(--nx-space-4) var(--nx-space-5);
+                        padding: var(--nx-space-4);
+                        margin-bottom: var(--nx-space-3);
+                        background-color: white;
+                        border: 1px solid #e0e6f2;
+                        border-radius: 12px;
+                        transition: all 0.2s ease;
+
+                        &:hover {
+                            box-shadow: var(--nx-shadow-md);
+                            border-color: #d0d8f2;
+                        }
+
+                        @media (max-width: 1200px) {
+                            grid-template-columns: 1fr;
+                        }
+
+                        .o_setting_left_pane {
+                            display: flex;
+                            flex-direction: column;
+                            gap: var(--nx-space-2);
+
+                            .o_setting_label {
+                                font-weight: 600;
+                                color: #1f2937;
+                                font-size: 0.95rem;
+                            }
+
+                            .o_setting_description {
+                                font-size: 0.85rem;
+                                color: #6b7280;
+                                line-height: 1.4;
+                            }
+                        }
+
+                        .o_setting_right_pane {
+                            display: flex;
+                            flex-direction: column;
+                            gap: var(--nx-space-3);
+                            margin-left: 0 !important;
+
+                            .form-control,
+                            .o_input,
+                            input[type="text"],
+                            input[type="email"],
+                            input[type="number"],
+                            input[type="password"],
+                            select,
+                            textarea {
+                                min-height: var(--nx-control-height);
+                                border-radius: 10px;
+                                border: 1px solid #e0e6f2;
+                                padding: var(--nx-space-2) var(--nx-space-3);
+                                transition: all 0.2s ease;
+
+                                &:focus {
+                                    border-color: #2b4cf2;
+                                    box-shadow: 0 0 0 3px rgba(43, 76, 242, 0.1);
+                                }
+                            }
+
+                            textarea {
+                                min-height: 100px;
+                            }
+
+                            .o_checkbox {
+                                margin: var(--nx-space-2) 0;
+
+                                input[type="checkbox"] {
+                                    width: 18px;
+                                    height: 18px;
+                                    margin-right: var(--nx-space-2);
+                                    cursor: pointer;
+                                }
+
+                                label {
+                                    margin-bottom: 0;
+                                    cursor: pointer;
+                                }
+                            }
+
+                            .o_radio {
+                                margin: var(--nx-space-2) 0;
+
+                                input[type="radio"] {
+                                    margin-right: var(--nx-space-2);
+                                    cursor: pointer;
+                                }
+                            }
+
+                            /* Button groups in settings */
+                            .btn-group,
+                            .btn-group-toggle {
+                                display: flex;
+                                gap: var(--nx-space-2);
+
+                                .btn {
+                                    flex: 1;
+                                    min-height: var(--nx-control-height);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /* Settings group header */
+    .app_settings_block {
+        > .row {
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin: var(--nx-space-5) 0 var(--nx-space-4) 0;
+            padding-bottom: var(--nx-space-3);
+            border-bottom: 2px solid #2b4cf2;
+        }
+
+        h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            margin: var(--nx-space-4) 0 var(--nx-space-3) 0;
+        }
+    }
+}
+
+/* Responsive adjustments for settings on mobile */
+@media (max-width: 768px) {
+    .o_base_settings {
+        padding: var(--nx-space-3);
+
+        .o_setting_container {
+            flex-direction: column;
+
+            .settings_tab {
+                flex-direction: row;
+                flex: 1 1 100%;
+                width: 100%;
+                overflow-x: auto;
+
+                .tab {
+                    flex: 1;
+                    min-width: 120px;
+                }
+            }
+
+            .settings {
+                flex: 1 1 100%;
+                min-width: auto;
+            }
+        }
+    }
+}
+
+/* Fine-tuning for specific field types */
+.o_base_settings {
+    .o_setting_box {
+        .o_field_widget {
+            &.o_field_many2one,
+            &.o_field_many2many,
+            &.o_field_selection {
+                min-height: var(--nx-control-height);
+            }
+
+            &.o_field_date,
+            &.o_field_datetime {
+                .o_date_picker {
+                    border-radius: 10px;
+                }
+            }
+
+            &.o_field_html {
+                .o_editor_toolbar {
+                    border-radius: 8px 8px 0 0;
+                    background: #f8f9fa;
+                    border: 1px solid #e0e6f2;
+                    padding: var(--nx-space-2);
+                }
+            }
+        }
+    }
+}
+
+/* Ensure save button is properly styled */
+.o_base_settings {
+    .o_cp_bottom_right {
+        .btn-primary {
+            min-height: var(--nx-control-height-lg);
+            padding: var(--nx-space-2) var(--nx-space-5) !important;
+            font-weight: 600;
+        }
+    }
+}

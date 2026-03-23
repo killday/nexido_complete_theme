@@ -118,6 +118,7 @@ compatibility with updates and easier maintenance.
             # Form views
             'nexidoo_complete_theme/static/src/views/form/form_controller.js',
             'nexidoo_complete_theme/static/src/views/form/form_controller.scss',
+            'nexidoo_complete_theme/static/src/scss/backend_modern_rebuild.scss',
         ],
         'web.assets_frontend': [
             'nexidoo_complete_theme/static/src/scss/variables.scss',
