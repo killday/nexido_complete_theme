@@ -2,105 +2,76 @@
 <templates>
     <!-- Nexidoo Theme Systray Menu -->
     <t t-name="nexidoo_complete_theme.ThemeMenu">
-        <div class="o_nexidoo_theme_menu">
-            <Dropdown>
-                <button class="btn" title="Theme Settings">
-                    <i class="fa fa-paint-brush"/>
-                </button>
-                <t t-set-slot="content">
-                    <div class="themes_selector p-3" style="min-width: 280px;">
-                        <h6 class="mb-3">Theme Settings</h6>
-                        
-                        <!-- Theme Selector -->
-                        <div class="mb-3">
-                            <label class="form-label small">Select Theme</label>
-                            <select class="form-select theme_select"
-                                    t-on-change="onThemeSelect"
-                                    t-att-value="state.selectedTheme?.id or state.themes[0]?.id">
-                                <t t-foreach="state.themes" t-as="theme" t-key="theme.id">
-                                    <option 
-                                        t-att-value="theme.id"
-                                        t-att-selected="state.selectedTheme?.id === theme.id"
-                                    >
-                                        <t t-esc="theme.name"/>
-                                        <t t-if="theme.is_custom"> (Custom)</t>
-                                    </option>
-                                </t>
-                            </select>
-                        </div>
-                        
-                        <!-- Color Pickers -->
-                        <div class="color-pickers">
-                            <div class="row mb-2">
-                                <label class="col-7 col-form-label small">Main Color</label>
-                                <div class="col-5">
-                                    <input type="color" 
-                                           class="form-control form-control-color w-100"
-                                           t-att-value="state.selectedTheme?.theme_main_color || '#2B4CF2'"
-                                           t-on-change="(ev) => this.onColorChange('theme_main_color', ev)"/>
-                                </div>
-                            </div>
-                            
-                            <div class="row mb-2">
-                                <label class="col-7 col-form-label small">Font Color</label>
-                                <div class="col-5">
-                                    <input type="color" 
-                                           class="form-control form-control-color w-100"
-                                           t-att-value="state.selectedTheme?.theme_font_color || '#ffffff'"
-                                           t-on-change="(ev) => this.onColorChange('theme_font_color', ev)"/>
-                                </div>
-                            </div>
-                            
-                            <div class="row mb-2">
-                                <label class="col-7 col-form-label small">View Font Color</label>
-                                <div class="col-5">
-                                    <input type="color" 
-                                           class="form-control form-control-color w-100"
-                                           t-att-value="state.selectedTheme?.view_font_color || '#333333'"
-                                           t-on-change="(ev) => this.onColorChange('view_font_color', ev)"/>
-                                </div>
-                            </div>
-                            
-                            <div class="row mb-2">
-                                <label class="col-7 col-form-label small">Drawer Background</label>
-                                <div class="col-5">
-                                    <input type="color" 
-                                           class="form-control form-control-color w-100"
-                                           t-att-value="state.selectedTheme?.drawer_bg_color || '#7C5AB8'"
-                                           t-on-change="(ev) => this.onColorChange('drawer_bg_color', ev)"/>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Menu Type -->
-                        <div class="mb-3">
-                            <label class="form-label small">Menu Type</label>
-                            <select class="form-select menu_type_select"
-                                    t-on-change="onMenuTypeChange"
-                                    t-att-value="state.selectedTheme?.menu_type or 'drawer'">
-                                <option value="drawer" t-att-selected="state.selectedTheme?.menu_type === 'drawer'">
-                                    Drawer Menu
-                                </option>
-                                <option value="sidebar" t-att-selected="state.selectedTheme?.menu_type === 'sidebar'">
-                                    Sidebar Menu
-                                </option>
-                            </select>
-                        </div>
-                        
-                        <!-- Action Buttons -->
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-primary flex-grow-1" t-on-click="onCreateTheme">
-                                <i class="fa fa-plus"/> New Theme
-                            </button>
-                            <button class="btn btn-sm btn-danger" 
-                                    t-att-disabled="!canDeleteTheme"
-                                    t-on-click="onDeleteTheme">
-                                <i class="fa fa-trash"/>
+        <Dropdown position="'bottom-end'" menuClass="'o_nexidoo_theme_panel p-0'" onOpened.bind="loadThemes">
+            <button class="o_nexidoo_theme_menu" title="Theme" aria-label="Theme">
+                <i class="fa fa-lg fa-paint-brush" role="img"/>
+            </button>
+            <t t-set-slot="content">
+                <div class="o_nexidoo_theme_panel_body" t-att-aria-busy="state.busy ? 'true' : 'false'">
+                    <section class="o_nexidoo_theme_section">
+                        <h2 class="o_nexidoo_theme_heading">Theme</h2>
+                        <div t-if="state.loaded" class="o_nexidoo_theme_swatches" role="group" aria-label="Themes">
+                            <button t-foreach="state.themes" t-as="theme" t-key="theme.id"
+                                    type="button"
+                                    class="o_nexidoo_theme_swatch"
+                                    t-att-aria-pressed="theme.id === activeTheme?.id ? 'true' : 'false'"
+                                    t-att-title="theme.name"
+                                    t-on-click="() => this.selectTheme(theme)">
+                                <span class="o_nexidoo_theme_swatch_color" t-attf-style="background-color: {{ theme.theme_main_color }}"/>
+                                <span class="o_nexidoo_theme_swatch_name" t-esc="theme.name"/>
                             </button>
                         </div>
-                    </div>
-                </t>
-            </Dropdown>
-        </div>
+                        <div t-else="" class="o_nexidoo_theme_loading text-muted">
+                            <i class="fa fa-circle-o-notch fa-spin me-2" role="img" aria-hidden="true"/>Loading themes…
+                        </div>
+                    </section>
+
+                    <section class="o_nexidoo_theme_section">
+                        <label class="o_nexidoo_theme_label" for="o_nexidoo_accent">Accent color</label>
+                        <div class="o_nexidoo_theme_accent">
+                            <input id="o_nexidoo_accent" type="color"
+                                   class="o_nexidoo_theme_accent_input"
+                                   t-att-value="activeTheme?.theme_main_color or '#2b4cf2'"
+                                   t-on-input="onAccentInput"
+                                   t-on-change="onAccentChange"/>
+                            <code class="o_nexidoo_theme_accent_value" t-esc="activeTheme?.theme_main_color"/>
+                        </div>
+                        <p t-if="activeTheme and !activeTheme.is_custom" class="o_nexidoo_theme_hint">
+                            Changing a shared theme saves your own copy.
+                        </p>
+                    </section>
+
+                    <section class="o_nexidoo_theme_section">
+                        <span class="o_nexidoo_theme_label" id="o_nexidoo_menu_type_label">Navigation</span>
+                        <div class="btn-group w-100" role="group" aria-labelledby="o_nexidoo_menu_type_label">
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: menuType === 'drawer' }"
+                                    t-att-aria-pressed="menuType === 'drawer' ? 'true' : 'false'"
+                                    t-on-click="() => this.setMenuType('drawer')">
+                                <i class="oi oi-apps me-1" aria-hidden="true"/>Drawer
+                            </button>
+                            <button type="button" class="btn btn-secondary"
+                                    t-att-class="{ active: menuType === 'sidebar' }"
+                                    t-att-aria-pressed="menuType === 'sidebar' ? 'true' : 'false'"
+                                    t-on-click="() => this.setMenuType('sidebar')">
+                                <i class="fa fa-bars me-1" aria-hidden="true"/>Sidebar
+                            </button>
+                        </div>
+                    </section>
+
+                    <footer class="o_nexidoo_theme_footer">
+                        <button type="button" class="btn btn-sm btn-secondary" t-on-click="createTheme">
+                            <i class="fa fa-plus me-1" aria-hidden="true"/>New theme
+                        </button>
+                        <button t-if="canDeleteTheme" type="button" class="btn btn-sm btn-link text-danger" t-on-click="deleteTheme">
+                            Delete
+                        </button>
+                        <button t-if="activeTheme?.is_user_choice" type="button" class="btn btn-sm btn-link ms-auto" t-on-click="resetTheme">
+                            Reset to default
+                        </button>
+                    </footer>
+                </div>
+            </t>
+        </Dropdown>
     </t>
 </templates>

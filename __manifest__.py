@@ -1,88 +1,63 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Nexidoo Complete Theme',
-    'version': '18.0.1.0.0',
-    'category': 'Theme/Backend',
-    'summary': 'Complete Nexidoo branding with responsive design and dynamic color customization',
+    'version': '18.0.1.2.0',
+    'category': 'Themes/Backend',
+    'summary': 'Apps menu and per-user color theming',
     'description': """
-Nexidoo Complete Theme for Odoo 18
-==================================
+Nexidoo Complete Theme for Odoo 18 - Minimal Version
+====================================================
 
-This module provides a comprehensive solution for rebranding Odoo to Nexidoo with advanced features:
+This module provides essential rebranding with minimal modifications:
 
-**Branding Features:**
-* Database manager customization
-* Login page branding
-* Backend theme with Nexidoo colors
-* Nexi bot (formerly System/OdooBot)
-* Documentation link replacement
-* Mobile app reference replacement
-* Email template debranding
-* Website and survey footer customization
+**Included Features:**
+* Apps menu (drawer/sidebar with drag-drop and folders)
+* Per-user accent color theming: navbar, buttons, links, tabs, checkboxes,
+  statusbar and focus rings, with text colors derived for contrast
+* A flat, compact look built on Odoo's own $o-* / --bs-* variables,
+  with a matching dark scheme for web_dark_mode
+* Multiple theme presets
+* Renames the system bot (OdooBot) to Nexi
 
-**Dynamic Theme Customization:**
-* Multiple theme presets (Default Blue, Deep Purple, Green, Dark Mode, Orange)
-* Live color picker for navbar, buttons, and text colors
-* Create, switch, and manage unlimited custom themes
-* Real-time theme application without code changes
-* Per-user theme preferences
+Debranding (titles, login footer, database manager, mail) and hiding
+Enterprise-only apps/settings are left to dedicated modules.
 
-**Responsive Design:**
-* Fully responsive web client for all devices
-* Fullscreen app menu with quick search
-* Mobile-optimized control panels and buttons
-* Collapsible search panels on small screens
-* Desktop keyboard shortcuts
-* Full-width form sheets
-* Touch-friendly controls
+**Disabled Features (to prevent conflicts):**
+* Control panel modifications
+* Search panel overrides
+* Form view controllers
+* Responsive design overrides
+* Advanced view modifications
 
-All customizations are done without modifying core Odoo modules, ensuring better
-compatibility with updates and easier maintenance.
+This minimal version ensures compatibility and prevents modal/view issues.
     """,
     'author': 'Nexidoo',
     'website': 'https://www.nexidoo.com',
     'depends': [
         'base',
-        'web',
         'mail',
-        'portal',
-        'website',
-        'auth_signup',
-        'base_setup',
+        'web',
     ],
     'data': [
         'security/security_groups.xml',
         'security/ir.model.access.csv',
         
-        'data/ir_config_parameter.xml',
-        'data/attachments.xml',
         'data/theme_config_data.xml',
         'data/res_partner_data.xml',
         
-        'views/login_templates.xml',
-        #'views/website_templates.xml',
         'views/layout.xml',
     ],
     'assets': {
         'web.assets_backend': [
-            # SCSS Variables (must load first)
-            'nexidoo_complete_theme/static/src/scss/variables.scss',
-            
-            # Core Theme SCSS
+            # $o-* defaults for the bright scheme, ahead of core so they take effect
+            ('before', 'web/static/src/scss/primary_variables.scss',
+             'nexidoo_complete_theme/static/src/scss/primary_variables.scss'),
+
+            # Accent tokens and their bridge into --bs-* / --NavBar-* / --o-*
+            'nexidoo_complete_theme/static/src/scss/tokens.scss',
             'nexidoo_complete_theme/static/src/scss/backend.scss',
-            'nexidoo_complete_theme/static/src/scss/sidebar.scss',
-            'nexidoo_complete_theme/static/src/scss/theme_extras.scss',
-            'nexidoo_complete_theme/static/src/scss/navbar_apps.scss',
-            'nexidoo_complete_theme/static/src/scss/theme_accent.scss',
-            'nexidoo_complete_theme/static/src/scss/theme.scss',
-            'nexidoo_complete_theme/static/src/scss/web_responsive.scss',
-            
-            # Color Picker
-            'nexidoo_complete_theme/static/src/css/wcolpick.css',
-            'nexidoo_complete_theme/static/src/css/theme_selector.css',
-            
-            # OWL Components
-            'nexidoo_complete_theme/static/src/components/ui_context.js',
+
+            # Apps menu
             'nexidoo_complete_theme/static/src/components/apps_menu_tools.js',
             'nexidoo_complete_theme/static/src/components/apps_menu_item/apps_menu_item.js',
             'nexidoo_complete_theme/static/src/components/apps_menu_item/apps_menu_item.scss',
@@ -96,38 +71,17 @@ compatibility with updates and easier maintenance.
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.js',
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.scss',
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.xml',
-            'nexidoo_complete_theme/static/src/components/control_panel/control_panel.js',
-            'nexidoo_complete_theme/static/src/components/control_panel/control_panel.scss',
-            'nexidoo_complete_theme/static/src/components/control_panel/control_panel.xml',
-            'nexidoo_complete_theme/static/src/components/search_panel/search_panel.js',
-            'nexidoo_complete_theme/static/src/components/search_panel/search_panel.scss',
-            'nexidoo_complete_theme/static/src/components/search_panel/search_panel.xml',
-            'nexidoo_complete_theme/static/src/components/hotkey/hotkey.scss',
-            'nexidoo_complete_theme/static/src/components/hotkey/hotkey.xml',
-            
-            # Core JS
+
+            # Theme service and systray picker
             'nexidoo_complete_theme/static/src/js/theme_service.js',
-            'nexidoo_complete_theme/static/src/js/theme_manager.js',
             'nexidoo_complete_theme/static/src/js/systray_theme_menu.js',
-            'nexidoo_complete_theme/static/src/js/sidebar_menu.js',
-            
-            # XML Templates
-            'nexidoo_complete_theme/static/src/xml/sidebar.xml',
             'nexidoo_complete_theme/static/src/xml/systray_ext.xml',
-            
-            # Form views
-            'nexidoo_complete_theme/static/src/views/form/form_controller.js',
-            'nexidoo_complete_theme/static/src/views/form/form_controller.scss',
-            'nexidoo_complete_theme/static/src/scss/backend_modern_rebuild.scss',
+            'nexidoo_complete_theme/static/src/scss/theme_menu.scss',
         ],
-        'web.assets_frontend': [
-            'nexidoo_complete_theme/static/src/scss/variables.scss',
-            'nexidoo_complete_theme/static/src/scss/login.scss',
-        ],
-        'web.assets_common': [
-            'nexidoo_complete_theme/static/src/scss/variables.scss',
-            'nexidoo_complete_theme/static/src/scss/websiteui.scss',
-            'nexidoo_complete_theme/static/src/js/title_change.js',
+        # Dark scheme (web_dark_mode or any module serving web.assets_web_dark)
+        'web.assets_web_dark': [
+            ('before', 'web/static/src/scss/primary_variables.scss',
+             'nexidoo_complete_theme/static/src/scss/primary_variables.dark.scss'),
         ],
     },
     'images': [

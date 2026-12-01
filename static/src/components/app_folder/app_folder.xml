@@ -4,7 +4,10 @@
         <div
             t-att-class="className"
             role="button"
+            tabindex="0"
+            t-att-aria-label="props.folder.name"
             t-on-click="onClick"
+            t-on-keydown="onKeydown"
             draggable="true"
             t-on-dragstart="onDragStart"
             t-on-dragend="onDragEnd"
@@ -17,7 +20,7 @@
                         <img 
                             class="nexidoo-folder-preview-icon" 
                             t-att-src="getAppIcon(app)" 
-                            t-att-alt="app.name"
+                            alt=""
                             draggable="false"
                         />
                     </t>
@@ -27,7 +30,7 @@
                     </t>
                 </div>
             </div>
-            <span class="nexidoo-folder-name" t-att-title="props.folder.name">
+            <span class="nexidoo-folder-name" t-att-title="props.folder.name" aria-hidden="true">
                 <t t-out="props.folder.name" />
             </span>
         </div>

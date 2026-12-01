@@ -9,6 +9,7 @@ import { useService, useAutofocus } from "@web/core/utils/hooks";
 import { fuzzyLookup } from "@web/core/utils/search";
 import { debounce } from "@web/core/utils/timing";
 import { scrollTo } from "@web/core/utils/scrolling";
+import { getWebIconData } from "@nexidoo_complete_theme/components/apps_menu_tools";
 
 export class AppsMenuSearchBar extends Component {
     static template = "nexidoo_complete_theme.AppsMenuSearchBar";
@@ -51,7 +52,7 @@ export class AppsMenuSearchBar extends Component {
             name: app.name,
             displayName: app.name,
             actionID: app.actionID,
-            webIconData: app.webIconData || "",
+            webIconData: getWebIconData(app),
             type: "app",
         }));
     }
@@ -133,7 +134,7 @@ export class AppsMenuSearchBar extends Component {
         if (!this.state.hasResults) {
             this.state.rootItems = [];
             this.state.subItems = [];
-            this.props.onSearch(this.props.apps);
+            this.props.onSearch(this.props.apps, "");
             return;
         }
 
@@ -162,21 +163,21 @@ export class AppsMenuSearchBar extends Component {
         if (this.state.rootItems.length > 0) {
             const appIds = this.state.rootItems.map(item => item.id);
             const filteredApps = this.props.apps.filter(app => appIds.includes(app.id));
-            this.props.onSearch(filteredApps);
+            this.props.onSearch(filteredApps, query);
         } else {
-            this.props.onSearch([]);
+            this.props.onSearch([], query);
         }
     }
 
     _computeResultOffset() {
-        const {state} = this;
-        const {rootItems, subItems} = state;
-        const maxOffset = rootItems.length + subItems.length - 1;
-        
-        if (state.offset > maxOffset) {
-            state.offset = maxOffset;
-        } else if (state.offset < 0) {
-            state.offset = 0;
+        // Only write when the value changes: writing state in onWillPatch
+        // schedules another render, and with no results the old clamp
+        // alternated between -1 and 0 forever.
+        const { state } = this;
+        const maxOffset = Math.max(0, state.rootItems.length + state.subItems.length - 1);
+        const offset = Math.min(Math.max(state.offset, 0), maxOffset);
+        if (offset !== state.offset) {
+            state.offset = offset;
         }
     }
 
@@ -197,9 +198,12 @@ export class AppsMenuSearchBar extends Component {
         const code = ev.code;
         
         if (code === "Escape") {
-            ev.stopPropagation();
-            ev.preventDefault();
-            this.clear();
+            // With text: clear it. Empty: let the apps menu close.
+            if (this.state.searchValue) {
+                ev.stopPropagation();
+                ev.preventDefault();
+                this.clear();
+            }
         } else if (code === "Tab") {
             if (this.searchItemsRef.el) {
                 ev.preventDefault();
@@ -247,6 +251,14 @@ export class AppsMenuSearchBar extends Component {
         }
     }
 
+    onRootItemClick(item) {
+        const app = this.menuService.getMenu(item.id);
+        if (app) {
+            this.menuService.selectMenu(app);
+            this.clear();
+        }
+    }
+
     onSubMenuItemClick(item) {
         // Navigate to the menu item's action
         if (item.actionID) {
@@ -259,7 +271,7 @@ export class AppsMenuSearchBar extends Component {
     }
 
     getAppLabel(item) {
-        return item.appName ? `in ${item.appName}` : "";
+        return item.appName || "";
     }
 
     clear() {
@@ -268,7 +280,7 @@ export class AppsMenuSearchBar extends Component {
         this.state.subItems = [];
         this.state.hasResults = false;
         this.state.offset = 0;
-        this.props.onSearch(this.props.apps);
+        this.props.onSearch(this.props.apps, "");
         if (this.searchBarInput.el) {
             this.searchBarInput.el.focus();
         }

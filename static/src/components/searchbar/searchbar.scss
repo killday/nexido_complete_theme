@@ -1,211 +1,151 @@
-/* Search Bar Styling - Advanced */
-
-.nexidoo-search-container {
-    padding: 1.5rem 2rem;
-    background: rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(10px);
-}
+// Apps menu search: field and results
+// ============================================================================
 
 .nexidoo-search-wrapper {
     position: relative;
-    display: flex;
-    align-items: center;
-    margin-bottom: 1rem;
 }
 
 .nexidoo-search-icon {
     position: absolute;
-    left: 1rem;
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 1rem;
+    top: 50%;
+    left: .875rem;
+    color: var(--nx-text-muted);
     pointer-events: none;
-    z-index: 1;
+    transform: translateY(-50%);
 }
 
 .nexidoo-search-input {
     width: 100%;
-    padding: 0.75rem 3rem 0.75rem 2.75rem;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
-    font-size: 0.95rem;
-    outline: none;
-    transition: all 0.3s ease;
+    height: 2.75rem;
+    padding: 0 2.5rem;
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-lg);
+    background: var(--nx-surface-raised);
+    color: var(--nx-text-strong);
+    font-size: .9375rem;
+    transition: border-color var(--nx-duration) var(--nx-ease), box-shadow var(--nx-duration) var(--nx-ease);
 
     &::placeholder {
-        color: rgba(255, 255, 255, 0.5);
+        color: var(--nx-text-muted);
+        opacity: 1;
+    }
+
+    &::-webkit-search-cancel-button {
+        display: none;
     }
 
     &:focus {
-        background: rgba(255, 255, 255, 0.15);
-        border-color: rgba(255, 255, 255, 0.4);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        border-color: var(--nx-accent-border);
+        outline: 0;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--nx-link) 22%, transparent);
+    }
+
+    .nexidoo-sidebar-mode & {
+        height: 2.25rem;
+        font-size: $o-font-size-base;
+        border-radius: var(--nx-radius);
     }
 }
 
 .nexidoo-search-clear {
     position: absolute;
-    right: 0.5rem;
-    width: 2rem;
-    height: 2rem;
-    border: none;
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    border-radius: 50%;
-    cursor: pointer;
+    top: 50%;
+    right: .375rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s ease;
+    width: 2rem;
+    height: 2rem;
     padding: 0;
+    border: 0;
+    border-radius: var(--nx-radius);
+    background: transparent;
+    color: var(--nx-text-muted);
+    transform: translateY(-50%);
 
     &:hover {
-        background: rgba(255, 255, 255, 0.3);
-        transform: scale(1.1);
+        background: color-mix(in srgb, var(--nx-text) 8%, transparent);
+        color: var(--nx-text-strong);
     }
 
-    i {
-        font-size: 0.875rem;
+    &:focus-visible {
+        outline: 2px solid var(--nx-link);
+        outline-offset: -2px;
     }
 }
 
-/* Search Results */
 .nexidoo-search-results {
-    max-height: 400px;
+    max-height: 60vh;
+    margin-top: .75rem;
     overflow-y: auto;
-    background: rgba(0, 0, 0, 0.15);
-    border-radius: 8px;
-    
-    &::-webkit-scrollbar {
-        width: 6px;
-    }
+    padding: .375rem;
+    border: 1px solid var(--nx-border);
+    border-radius: var(--nx-radius-lg);
+    background: var(--nx-surface-raised);
 
-    &::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 3px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 3px;
-
-        &:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
+    .nexidoo-sidebar-mode & {
+        max-height: none;
+        margin-top: .5rem;
+        border: 0;
+        padding: 0;
+        background: transparent;
     }
 }
 
-.nexidoo-search-section {
-    padding: 0.75rem 0;
-
-    &:not(:first-child) {
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
+.nexidoo-search-section + .nexidoo-search-section {
+    margin-top: .375rem;
 }
 
 .nexidoo-search-section-title {
-    padding: 0.5rem 1rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.nexidoo-search-items {
-    display: flex;
-    flex-direction: column;
-}
-
-.nexidoo-search-item {
-    &.highlight > .search-item__link {
-        background: rgba(74, 222, 128, 0.25);
-    }
+    padding: .5rem .625rem .25rem;
+    color: var(--nx-text-muted);
+    font-size: .75rem;
+    font-weight: $o-font-weight-medium;
 }
 
 .search-item__link {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    color: white;
+    gap: .625rem;
+    min-height: 2.5rem;
+    padding: .375rem .625rem;
+    border-radius: var(--nx-radius);
+    color: var(--nx-text-strong);
     text-decoration: none;
-    transition: background 0.2s ease;
-    cursor: pointer;
 
     &:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: color-mix(in srgb, var(--nx-text) 6%, transparent);
+        color: var(--nx-text-strong);
     }
 
-    &:active {
-        background: rgba(74, 222, 128, 0.25);
+    .highlight > & {
+        background: var(--nx-accent-subtle);
     }
 }
 
 .search-item__icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-    object-fit: contain;
     flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: .375rem;
 }
 
-.search-item__name {
-    font-size: 0.9rem;
-    font-weight: 500;
+.search-item__name, .search-item__breadcrumb {
     flex: 1;
-}
-
-.search-item__breadcrumb {
-    font-size: 0.85rem;
-    flex: 1;
-    color: rgba(255, 255, 255, 0.9);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .search-item__app {
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.6);
-    font-style: italic;
-    margin-left: 0.5rem;
+    flex-shrink: 0;
+    color: var(--nx-text-muted);
+    font-size: .75rem;
 }
 
 .nexidoo-search-no-results {
     padding: 2rem 1rem;
+    color: var(--nx-text-muted);
     text-align: center;
-    color: rgba(255, 255, 255, 0.6);
-
-    p {
-        margin: 0.5rem 0 0;
-        font-size: 0.9rem;
-    }
-}
-
-/* Sidebar search */
-.nexidoo-sidebar-mode .nexidoo-search-container {
-    padding: 0.75rem;
-    
-    .nexidoo-search-input {
-        font-size: 0.85rem;
-        padding: 0.5rem 2.5rem 0.5rem 2.25rem;
-    }
-
-    .nexidoo-search-icon {
-        left: 0.75rem;
-        font-size: 0.875rem;
-    }
-
-    .nexidoo-search-clear {
-        right: 0.25rem;
-        width: 1.75rem;
-        height: 1.75rem;
-
-        i {
-            font-size: 0.75rem;
-        }
-    }
-
-    .nexidoo-search-results {
-        max-height: 300px;
-    }
 }

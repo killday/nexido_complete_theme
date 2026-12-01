@@ -1,3 +1,4 @@
+/** @odoo-module **/
 /*
 Wcolpick - A Web Color Picker
 

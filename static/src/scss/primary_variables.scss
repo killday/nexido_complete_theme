@@ -1,0 +1,24 @@
+// Bright-scheme defaults for core's $o-* variables, loaded right before
+// web/static/src/scss/primary_variables.scss (see __manifest__.py).
+// Everything is !default: primary_variables.dark.scss assigns the dark values
+// unconditionally, so it wins whichever order the two files end up in.
+
+// Cool neutral grays instead of Bootstrap's. 600 stays >= 4.5:1 on 100.
+$o-gray-100: #f5f6f8 !default;
+$o-gray-200: #eceef2 !default;
+$o-gray-300: #dde1e7 !default;
+$o-gray-400: #c4cad3 !default;
+$o-gray-500: #9aa3af !default;
+$o-gray-600: #646c78 !default;
+$o-gray-700: #464e5a !default;
+$o-gray-800: #2c323b !default;
+$o-gray-900: #15181e !default;
+
+// Accent of the shared "Nexidoo Default" theme. It is what core bakes into
+// compiled rules; the per-user accent reaches the rest at runtime (tokens.scss).
+$o-community-color: #2b4cf2 !default;
+
+// Radius scale: 4 controls, 6 buttons and inputs, 10 cards, popovers and tiles
+$o-border-radius: o-to-rem(6px) !default;
+$o-border-radius-sm: o-to-rem(4px) !default;
+$o-border-radius-lg: o-to-rem(10px) !default;

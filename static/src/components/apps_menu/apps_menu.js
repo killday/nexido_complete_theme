@@ -4,7 +4,8 @@
  * Drawer or Sidebar menu based on theme settings with drag-drop and folders
  */
 
-import { Component, useState, onWillStart, onMounted } from "@odoo/owl";
+import { Component, useRef, useState, onWillStart, onMounted } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { WebClient } from "@web/webclient/webclient";
 import { NavBar } from "@web/webclient/navbar/navbar";
@@ -36,7 +37,7 @@ export class AppsMenu extends Component {
         this.state = useState({ 
             open: false,
             filteredApps: [],
-            menuType: localStorage.getItem('nexidoo_menu_type') || 'drawer',
+            searching: false,
             folders: [],
             openFolder: null,
             draggedApp: null,
@@ -48,6 +49,9 @@ export class AppsMenu extends Component {
         this.orm = useService("orm");
         this.dialog = useService("dialog");
         this.notification = useService("notification");
+        this.themeService = useService("nexidoo_theme");
+        this.themeState = useState(this.themeService.state);
+        this.buttonRef = useRef("button");
         
         onWillStart(async () => {
             await this._loadAppPositions();
@@ -68,19 +72,17 @@ export class AppsMenu extends Component {
             this.setOpenState(false);
         });
         
-        // Listen for theme changes to update menu type
-        useBus(this.env.bus, "THEME:MENU_TYPE_CHANGED", ({ detail }) => {
-            this.state.menuType = detail.menuType;
-            localStorage.setItem('nexidoo_menu_type', detail.menuType);
-        });
-
-        // Setup keyboard navigation
-        useHotkey("Escape", () => {
+        // Escape closes the folder first, then the menu; the search field only
+        // keeps it while it still has text to clear (see AppsMenuSearchBar)
+        useHotkey("escape", () => {
             if (this.state.openFolder) {
                 this.state.openFolder = null;
             } else {
-                this.setOpenState(false);
+                this.close();
             }
+        }, {
+            bypassEditableProtection: true,
+            isAvailable: () => this.state.open || Boolean(this.state.openFolder),
         });
     }
 
@@ -208,12 +210,16 @@ export class AppsMenu extends Component {
         return this.menuService.getCurrentApp();
     }
     
-    get isSidebar() {
-        return this.state.menuType === 'sidebar';
+    get menuType() {
+        return this.themeState.theme?.menu_type || "drawer";
     }
-    
+
+    get isSidebar() {
+        return this.menuType === "sidebar";
+    }
+
     get isDrawer() {
-        return this.state.menuType === 'drawer';
+        return !this.isSidebar;
     }
 
     setOpenState(open_state) {
@@ -223,19 +229,29 @@ export class AppsMenu extends Component {
         if (open_state) {
             // In sidebar mode, show all apps; in drawer mode, show only non-foldered apps
             this.state.filteredApps = this.isSidebar ? this.allAppsSorted : this.sortedApps;
+            this.state.searching = false;
         }
+    }
+
+    /** Close and give focus back to the apps button (Escape, close button, backdrop) */
+    close() {
+        if (!this.state.open) {
+            return;
+        }
+        this.setOpenState(false);
+        this.buttonRef.el?.focus();
     }
 
     onMenuClick() {
-        this.setOpenState(!this.state.open);
+        if (this.state.open) {
+            this.close();
+        } else {
+            this.setOpenState(true);
+        }
     }
 
     getMenuItemHref(menu) {
-        const parts = [`menu_id=${menu.id}`];
-        if (menu.actionID) {
-            parts.push(`action=${menu.actionID}`);
-        }
-        return `#${parts.join("&")}`;
+        return `/odoo/${menu.actionPath || "action-" + menu.actionID}`;
     }
 
     getFirstLevelSubmenus(app) {
@@ -246,11 +262,8 @@ export class AppsMenu extends Component {
         if (menuTree && menuTree.childrenTree) {
             for (const child of menuTree.childrenTree) {
                 if (child.actionID) {
-                    firstLevel.push({
-                        id: child.id,
-                        name: child.name.trim(),
-                        actionID: child.actionID,
-                    });
+                    // The full menu keeps appID, so selecting it keeps the current app
+                    firstLevel.push(this.menuService.getMenu(child.id));
                 }
             }
         }
@@ -290,7 +303,7 @@ export class AppsMenu extends Component {
             // Update filtered apps to include the removed app
             this.state.filteredApps = this.sortedApps;
             
-            this.notification.add("App removed from folder", { type: "success" });
+            this.notification.add(_t("App removed from folder"), { type: "success" });
             
             // If folder is now empty, optionally close the dialog
             if (updatedAppIds.length === 0) {
@@ -298,12 +311,13 @@ export class AppsMenu extends Component {
             }
         } catch (e) {
             console.error("Error removing app from folder:", e);
-            this.notification.add("Error removing app", { type: "danger" });
+            this.notification.add(_t("Error removing app"), { type: "danger" });
         }
     }
 
-    onSearch(filteredApps) {
+    onSearch(filteredApps, query = "") {
         this.state.filteredApps = filteredApps;
+        this.state.searching = Boolean(query);
     }
 
     async onFolderClick(folder) {
@@ -315,23 +329,23 @@ export class AppsMenu extends Component {
     }
 
     async createNewFolder() {
-        const name = prompt("Enter folder name:");
+        const name = prompt(_t("Folder name"));
         if (!name || !name.trim()) return;
 
         try {
             const folder = await this.orm.call('app.folder', 'create_folder', [name.trim(), [], this.state.folders.length]);
             if (folder && folder.id) {
                 this.state.folders = [...this.state.folders, folder];
-                this.notification.add(`Folder "${name}" created`, { type: "success" });
+                this.notification.add(_t('Folder "%s" created', name), { type: "success" });
             } else {
                 throw new Error('Invalid response');
             }
         } catch (e) {
             console.error("Error creating folder:", e);
             // Provide more helpful error message
-            let message = "Error creating folder";
+            let message = _t("Error creating folder");
             if (e.message && e.message.includes('does not exist')) {
-                message = "Please upgrade the module to enable folders (Settings > Apps > Upgrade)";
+                message = _t("Please upgrade the module to enable folders (Settings > Apps > Upgrade)");
             }
             this.notification.add(message, { type: "danger" });
         }
@@ -418,10 +432,10 @@ export class AppsMenu extends Component {
                 await this.orm.call('app.folder', 'add_app_to_folder', [targetItem.data.id, this.state.draggedApp.id]);
                 await this._loadFolders();
                 this.state.filteredApps = this.sortedApps;
-                this.notification.add("App added to folder", { type: "success" });
+                this.notification.add(_t("App added to folder"), { type: "success" });
             } catch (e) {
                 console.error("Error adding app to folder:", e);
-                this.notification.add("Error adding to folder", { type: "danger" });
+                this.notification.add(_t("Error adding to folder"), { type: "danger" });
             }
         } else if (targetItem.type === 'app') {
             // Reorder apps - swap positions
@@ -437,7 +451,7 @@ export class AppsMenu extends Component {
                 
                 // Save new positions
                 await this._saveNewPositions();
-                this.notification.add("Apps reordered", { type: "success" });
+                this.notification.add(_t("Apps reordered"), { type: "success" });
             }
         }
 
@@ -466,10 +480,10 @@ export class AppsMenu extends Component {
                 }
             }
             this.state.folders = newFolders;
-            this.notification.add("Folders reordered", { type: "success" });
+            this.notification.add(_t("Folders reordered"), { type: "success" });
         } catch (e) {
             console.error("Error reordering folders:", e);
-            this.notification.add("Error reordering folders", { type: "danger" });
+            this.notification.add(_t("Error reordering folders"), { type: "danger" });
         }
     }
 
@@ -514,10 +528,10 @@ export class AppsMenu extends Component {
             await this.orm.call('app.folder', 'update_folder', [this.state.openFolder.id, { app_ids: appIds }]);
             this.state.openFolder = { ...this.state.openFolder, app_ids: appIds };
             await this._loadFolders();
-            this.notification.add("Apps reordered in folder", { type: "success" });
+            this.notification.add(_t("Apps reordered in folder"), { type: "success" });
         } catch (e) {
             console.error("Error reordering apps in folder:", e);
-            this.notification.add("Error reordering apps", { type: "danger" });
+            this.notification.add(_t("Error reordering apps"), { type: "danger" });
         }
         
         this.state.draggedFolderAppId = null;
@@ -535,7 +549,7 @@ export class AppsMenu extends Component {
             await this._loadAppPositions();
         } catch (e) {
             console.error("Error saving positions:", e);
-            this.notification.add("Error saving positions", { type: "danger" });
+            this.notification.add(_t("Error saving positions"), { type: "danger" });
         }
     }
 }

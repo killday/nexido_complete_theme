@@ -1,256 +1,260 @@
-/* 
- * Nexidoo backend styling - applies theme colors and custom styles to the backend UI
- * Supports dynamic color changes via CSS custom properties
- */
+// Nexidoo backend overrides
+// ============================================================================
+// Points core components at the tokens from tokens.scss. Values only: layout,
+// sizes and markup stay core's, and nothing here needs !important.
 
-// Define CSS custom properties with fallback to SCSS variables
-:root {
-    --nexidoo-theme-main-color: #{$nexidoo-primary};
-    --nexidoo-theme-font-color: #{$nexidoo-text-inverse};
-    --nexidoo-view-font-color: #{$nexidoo-text};
-}
-
-// Main content area
-.o_main {
-    background-color: $nexidoo-background;
-}
-
-// App drawer and navigation
-.o_app_drawer {
-    .o_app {
-        .o_app_icon {
-            background: radial-gradient(white 30%, rgba(255, 255, 255, 0.9) 100%);
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-            border-radius: 20px;
-            
-            &:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
-            }
-        }
-        
-        .o_caption {
-            color: var(--nexidoo-view-font-color, $nexidoo-text);
-            font-weight: 500;
-        }
-    }
-}
-
-// Navbar styling - modern gradient design with CSS variables support
+// = Navbar
+// ----------------------------------------------------------------------------
 .o_main_navbar {
-    background: linear-gradient(135deg, var(--nexidoo-theme-main-color, #1e3a8a) 0%, var(--nexidoo-drawer-bg-color, #3b82f6) 100%) !important;
-    border-bottom: none;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    
-    .dropdown-toggle, .o_menu_brand {
-        color: var(--nexidoo-theme-font-color, white) !important;
-        transition: all 0.2s ease;
-        border-radius: 6px;
-        
-        &:hover, &:focus {
-            background-color: rgba(255, 255, 255, 0.15) !important;
-            transform: translateY(-1px);
+    --NavBar-entry-color: var(--nx-navbar-fg);
+    --NavBar-entry-color--hover: var(--nx-navbar-fg);
+    --NavBar-entry-color--active: var(--nx-navbar-fg);
+    --NavBar-entry-backgroundColor: transparent;
+    --NavBar-entry-backgroundColor--hover: var(--nx-navbar-hover);
+    --NavBar-entry-backgroundColor--focus: var(--nx-navbar-hover);
+    --NavBar-entry-backgroundColor--active: var(--nx-navbar-active);
+    --NavBar-brand-color: var(--nx-navbar-fg);
+    // Counters as an inverted chip: always readable on any accent
+    --o-navbar-badge-bg: var(--nx-navbar-fg);
+    --o-navbar-badge-color: var(--nx-navbar-bg);
+    --o-navbar-badge-text-shadow: none;
+
+    border-bottom: 1px solid color-mix(in srgb, var(--nx-navbar-bg), #000 14%);
+    background: var(--nx-navbar-bg);
+    color: var(--nx-navbar-fg);
+
+    .o_nav_entry, .dropdown-toggle {
+        transition: background-color var(--nx-duration) var(--nx-ease);
+
+        &:focus-visible {
+            outline: 2px solid var(--nx-navbar-fg);
+            outline-offset: -4px;
         }
     }
-    
-    .o_menu_sections {
-        .o_nav_entry {
-            background: none !important;
-            background-color: transparent !important;
-            
-            &:hover, &:focus, &:active {
-                background: none !important;
-                background-color: transparent !important;
-            }
-        }
-        
-        .dropdown-toggle {
-            background: none !important;
-            background-color: transparent !important;
-            
-            &:hover, &:focus, &:active {
-                background: none !important;
-                background-color: transparent !important;
-            }
-        }
-        
-        > li > a, > li > label {
-            color: var(--nexidoo-theme-font-color, white) !important;
-            transition: all 0.2s ease;
-            border-radius: 6px;
-            
-            &:hover, &:focus {
-                background-color: rgba(255, 255, 255, 0.15) !important;
-            }
-        }
-        
-        .show .dropdown-toggle {
-            background-color: rgba(255, 255, 255, 0.2) !important;
-        }
-    }
-    
-    .o_menu_systray {
-        .o_menu_systray_item.o_edit_website_container {
-            background: none !important;
-            background-color: transparent !important;
-        }
-        
-        > li > a, > li > label {
-            color: white !important;
-            transition: all 0.2s ease;
-            border-radius: 6px;
-            
-            &:hover, &:focus {
-                background-color: rgba(255, 255, 255, 0.15) !important;
-            }
-        }
-        
-        .show .dropdown-toggle {
-            background-color: rgba(255, 255, 255, 0.2) !important;
-        }
-    }
-    
-    // Dropdown menus - modern card style
-    .dropdown-menu {
-        border: none;
-        border-radius: 8px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-        padding: 8px;
-        
-        .dropdown-item {
-            border-radius: 6px;
-            padding: 10px 16px;
-            transition: all 0.2s ease;
-            
-            &:hover, &:focus {
-                background-color: #f0f9ff;
-                color: #1e3a8a;
-                transform: translateX(4px);
-            }
-            
-            &.active {
-                background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-                color: white;
-            }
-        }
+
+    .o_menu_brand {
+        font-weight: $o-font-weight-medium;
     }
 }
 
-.o_edit_website_container:not(.o_translatable) {
-    background-color: var(--nexidoo-theme-main-color, $nexidoo-primary);
-    border-color: $nexidoo-primary-dark;
-    color: var(--nexidoo-theme-font-color, $nexidoo-text-inverse);
-    
+// = Buttons
+// ----------------------------------------------------------------------------
+.btn-primary, .btn-fill-primary {
+    --#{$prefix}btn-color: var(--nx-on-accent);
+    --#{$prefix}btn-bg: var(--nx-accent);
+    --#{$prefix}btn-border-color: var(--nx-accent);
+    --#{$prefix}btn-hover-color: var(--nx-on-accent);
+    --#{$prefix}btn-hover-bg: var(--nx-accent-hover);
+    --#{$prefix}btn-hover-border-color: var(--nx-accent-hover);
+    --#{$prefix}btn-active-color: var(--nx-on-accent);
+    --#{$prefix}btn-active-bg: var(--nx-accent-active);
+    --#{$prefix}btn-active-border-color: var(--nx-accent-active);
+    --#{$prefix}btn-disabled-color: var(--nx-on-accent);
+    --#{$prefix}btn-disabled-bg: var(--nx-accent);
+    --#{$prefix}btn-focus-shadow-rgb: var(--nx-accent-rgb);
+}
+
+.btn-outline-primary {
+    --#{$prefix}btn-color: var(--nx-link);
+    --#{$prefix}btn-border-color: var(--nx-accent-border);
+    --#{$prefix}btn-hover-color: var(--nx-on-accent);
+    --#{$prefix}btn-hover-bg: var(--nx-accent);
+    --#{$prefix}btn-hover-border-color: var(--nx-accent);
+    --#{$prefix}btn-active-color: var(--nx-on-accent);
+    --#{$prefix}btn-active-bg: var(--nx-accent-active);
+    --#{$prefix}btn-active-border-color: var(--nx-accent-active);
+    --#{$prefix}btn-disabled-color: var(--nx-link);
+    --#{$prefix}btn-focus-shadow-rgb: var(--nx-accent-rgb);
+}
+
+.btn-link {
+    --#{$prefix}btn-color: var(--nx-link);
+    --#{$prefix}btn-hover-color: var(--nx-link);
+    --#{$prefix}btn-active-color: var(--nx-link);
+}
+
+// Neutral buttons: core compiles their pressed/active state ($o-component-active-*)
+// from the default accent; follow the user's accent instead (view switcher, toggles)
+.btn-secondary, .btn-light, .btn-outline-secondary {
+    --#{$prefix}btn-active-color: var(--nx-text-strong);
+    --#{$prefix}btn-active-bg: var(--nx-accent-subtle);
+    --#{$prefix}btn-active-border-color: var(--nx-accent-border);
+}
+
+// One visible focus ring for keyboard users, none after a mouse click
+.btn:focus-visible,
+.form-check-input:focus-visible,
+.nav-link:focus-visible,
+.dropdown-item:focus-visible {
+    outline: 2px solid var(--nx-link);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+// = Inputs
+// ----------------------------------------------------------------------------
+.form-check-input {
+    &:checked, &[type="checkbox"]:indeterminate {
+        border-color: var(--nx-accent);
+        background-color: var(--nx-accent);
+    }
+
+    &:focus {
+        border-color: var(--nx-accent-border);
+    }
+}
+
+// = Accent reach
+// ----------------------------------------------------------------------------
+// Core rules that bake $o-action / $o-component-active-* in at compile time,
+// re-pointed at the user's accent. Same selectors as core, so load order decides.
+.form-control:focus, .form-select:focus,
+.form-check:hover, .form-check:hover .form-check-input:not(:disabled),
+.form-select:where(:not(:disabled)):hover {
+    border-color: var(--nx-accent-border);
+}
+
+.form-switch.o_switch_toggle .form-check-input:checked,
+.form-switch.o_switch_toggle:hover .form-check-input:not(:disabled) {
+    border-color: var(--nx-accent);
+}
+
+.form-check-input[type="checkbox"]:indeterminate {
+    border-color: var(--nx-accent-muted);
+    background-color: var(--nx-accent-muted);
+}
+
+.o_required_modifier, .o_field_widget:focus-within {
+    --o-input-border-color: var(--nx-link);
+    --o-caret-color: var(--nx-link);
+}
+
+.o_searchview:focus-within {
+    border-color: var(--nx-accent-border);
+
+    + .o_searchview_dropdown_toggler {
+        border-top-color: var(--nx-accent-border);
+        border-right-color: var(--nx-accent-border);
+    }
+}
+
+.o_field_statusbar > .o_statusbar_status, .o_field_statusbar_duration > .o_statusbar_status {
+    --o-statusbar-background-active: var(--nx-accent-subtle);
+    --o-statusbar-border-active: var(--nx-link);
+}
+
+.o-form-buttonbox {
+    --o-stat-text-color: var(--nx-link);
+    --o-stat-button-color: var(--nx-link);
+}
+
+.o-dropdown.btn-secondary.show, .o-dropdown.btn-outline-secondary.show {
+    border-color: var(--nx-accent-border);
+    background-color: var(--nx-accent-subtle);
+}
+
+.nav-pills {
+    --#{$prefix}nav-pills-link-active-bg: var(--nx-accent);
+    --#{$prefix}nav-pills-link-active-color: var(--nx-on-accent);
+}
+
+.pagination {
+    --#{$prefix}pagination-active-bg: var(--nx-accent-muted);
+    --#{$prefix}pagination-active-border-color: var(--nx-accent-border);
+}
+
+.progress, .progress-stacked {
+    --#{$prefix}progress-bar-bg: var(--nx-accent);
+}
+
+.o-file-upload-progress-bar-value {
+    background-color: var(--nx-accent);
+}
+
+.o_kanban_renderer {
+    --KanbanColumn__highlight-border: var(--nx-link);
+}
+
+.o_searchable_setting {
+    --SearchableSetting__highlight-border: var(--nx-link);
+}
+
+.o_base_settings_view .o_form_renderer {
+    --settings__tab-bg--active: var(--nx-accent-subtle);
+
+    .o_setting_container .settings_tab .selected {
+        box-shadow: inset 2px 0 0 var(--nx-link);
+    }
+}
+
+.o_list_renderer .o_data_row.o_selected_row > .o_data_cell.o_required_modifier:not(.o_readonly_modifier) {
+    border-bottom-color: var(--nx-link);
+}
+
+.o_datetime_picker {
+    .o_selected:not(.o_select_start):not(.o_select_end),
+    .o_date_item_picker .o_datetime_button.o_selected:not(.o_select_start):not(.o_select_end) {
+        background: var(--nx-accent-muted);
+    }
+}
+
+// Record links in forms and the active-item check mark compile $link-color
+.o_form_view .o_form_uri, .o_form_view .o_form_uri > span:first-child {
+    color: var(--nx-link);
+
     &:hover, &:focus {
-        background-color: $nexidoo-secondary-dark;
-        border-color: darken($nexidoo-secondary-dark, 5%);
+        color: var(--nx-link);
     }
 }
 
-// Form controls - modern gradient buttons with CSS variables
-.btn-primary, .o_form_button_save {
-    background: linear-gradient(135deg, var(--nexidoo-theme-main-color, #1e3a8a) 0%, var(--nexidoo-drawer-bg-color, #3b82f6) 100%);
-    border: none;
-    border-radius: 8px;
-    padding: 10px 20px;
-    font-weight: 600;
-    color: var(--nexidoo-theme-font-color, white);
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
-    
-    &:hover, &:focus {
-        background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
-        color: white;
-    }
-    
-    &:active {
-        transform: translateY(0);
-    }
+:not(.dropstart) > .dropdown-item.active:not(.dropdown-item_active_noarrow):before,
+:not(.dropstart) > .dropdown-item.selected:not(.dropdown-item_active_noarrow):before {
+    color: var(--nx-link);
 }
 
-// Secondary buttons
-.btn-secondary {
-    border-radius: 8px;
-    border: 2px solid #e2e8f0;
-    background: white;
-    color: #334155;
-    padding: 10px 20px;
-    font-weight: 600;
-    transition: all 0.2s ease;
-    
-    &:hover {
-        border-color: #cbd5e1;
-        background: #f8fafc;
-    }
+.o_field_percent_pie .o_pie {
+    --PercentPieField-color-active: var(--nx-accent);
 }
 
-// Original btn-primary fallback
-.old_btn_primary {
-    
-    &:hover, &:focus {
-        background-color: darken($nexidoo-primary, 10%);
-        border-color: darken($nexidoo-primary, 10%);
-        color: var(--nexidoo-theme-font-color, $nexidoo-text-inverse);
-    }
+.o_web_client .o_mobile_search .o_mobile_search_header {
+    --mobileSearch__header-bg: var(--nx-navbar-bg);
 }
 
-.btn-secondary, .o_form_button_cancel {
-    background-color: $nexidoo-secondary;
-    border-color: $nexidoo-secondary-dark;
-    color: $nexidoo-text-inverse;
-    
-    &:hover, &:focus {
-        background-color: $nexidoo-secondary-dark;
-        border-color: darken($nexidoo-secondary-dark, 5%);
-        color: $nexidoo-text-inverse;
-    }
+// = Overlays
+// ----------------------------------------------------------------------------
+.o-dropdown--menu, .o_popover, .popover {
+    border-color: var(--nx-border);
+    border-radius: var(--nx-radius-lg);
+    box-shadow: var(--nx-shadow-overlay);
 }
 
-// Kanban views
-.o_kanban_view {
-    .o_kanban_record {
-        border-radius: 4px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-        
-        &:hover {
-            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
-        }
-    }
-    
-    .oe_kanban_card_fancy {
-        border-radius: 4px;
-    }
+.dropdown-menu {
+    --#{$prefix}dropdown-link-active-color: var(--nx-text-strong);
+    --#{$prefix}dropdown-link-active-bg: var(--nx-accent-subtle);
 }
 
-// Chat window - replace OdooBot with Nexi
-.o_mail_thread .o_thread_message, .o_ChatWindowHeader {
-    &[data-model="mail.bot"] {
-        .o_mail_thread_avatar, .o_mail_avatar {
-            img[data-src*="noavatar"] {
-                content: url("/nexidoo_complete_theme/static/src/img/nexi_bot.png");
-            }
-        }
-    }
+.modal-content {
+    border-color: var(--nx-border);
+    box-shadow: var(--nx-shadow-dialog);
 }
 
-// Footer branding removal
-.o_main_footer {
-    a[href*="odoo.com"], span:contains("Odoo") {
-        display: none !important;
-    }
+// = Data
+// ----------------------------------------------------------------------------
+// Figures line up in columns and totals
+.o_list_number, .o_list_table tfoot td, .o_field_monetary, .o_field_float,
+.o_field_integer, .o_pager_counter, .o_kanban_counter, .o_stat_value {
+    font-variant-numeric: tabular-nums;
 }
 
-// Dashboards
-.o_dashboard {
-    .o_dashboard_common {
-        .o_inner_box {
-            border-radius: 4px;
-            
-            &:hover {
-                box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
-            }
-        }
-    }
+// = Browser surfaces
+// ----------------------------------------------------------------------------
+::selection {
+    background-color: var(--nx-accent-muted);
+    color: var(--nx-text-strong);
+}
+
+.o_web_client {
+    accent-color: var(--nx-accent);
+    caret-color: var(--nx-link);
+    scrollbar-color: var(--nx-border-strong) transparent;
 }

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-        <!-- Placeholder for settings customizations -->
-        <!-- The appstore div doesn't exist in Odoo 18 base_setup -->
-        <!-- Add any Nexidoo-specific settings here in the future -->
-</odoo>

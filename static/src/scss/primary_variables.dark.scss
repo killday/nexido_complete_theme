@@ -1,0 +1,33 @@
+// Dark-scheme values for core's $o-* variables, only in web.assets_web_dark.
+// Plain assignments on purpose: web_dark_mode's own dark file and
+// primary_variables.scss both use !default and may load before or after this one.
+
+$o-webclient-color-scheme: dark;
+
+// Neutral dark surfaces with the same cool tint as the bright grays
+$o-gray-100: #16181d; // webclient background
+$o-gray-200: #1d2026; // views, cards
+$o-gray-300: #2a2e36; // borders
+$o-gray-400: #3a3f48;
+$o-gray-500: #5b626d;
+$o-gray-600: #959ca7;
+$o-gray-700: #b8bec7;
+$o-gray-800: #d0d4da;
+$o-gray-900: #e8eaee;
+
+$o-webclient-background-color: $o-gray-100;
+$o-view-background-color: $o-gray-200;
+$o-shadow-color: #000000;
+$o-form-lightsecondary: $o-gray-500;
+$o-list-group-active-bg: $o-gray-300;
+
+// The default accent, lightened to stay readable on dark surfaces (accent_tokens()).
+// web_dark_mode would otherwise bring purple and teal.
+$o-community-color: $o-gray-200;
+$o-enterprise-color: #758bf7;
+$o-enterprise-action-color: #758bf7;
+$o-brand-odoo: #758bf7;
+$o-brand-primary: #758bf7;
+$o-brand-secondary: $o-gray-900;
+$o-action: #758bf7;
+$o-main-link-color: #758bf7;

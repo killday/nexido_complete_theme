@@ -8,16 +8,9 @@ class IrHttp(models.AbstractModel):
     _inherit = 'ir.http'
 
     def session_info(self):
-        """Add user theme color to session info for browser theme-color meta tag"""
+        """Ship the user's theme with the page so the web client starts themed without an RPC"""
         result = super().session_info()
-        
-        # Get user's current theme color
-        user_theme_color = None
-        try:
-            if request.env.user.nexidoo_theme_id:
-                user_theme_color = request.env.user.nexidoo_theme_id.theme_main_color
-        except Exception:
-            pass
-        
-        result['user_theme_color'] = user_theme_color
+        theme = request.env.user._is_internal() and request.env['nexidoo.theme.config'].find_active()
+        result['user_theme_color'] = theme and theme['theme_main_color'] or None
+        result['nexidoo_theme'] = theme or None
         return result

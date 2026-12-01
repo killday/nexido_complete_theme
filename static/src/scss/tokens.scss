@@ -1,0 +1,97 @@
+// Nexidoo design tokens
+// ============================================================================
+// One accent per theme. The server derives the text colors that have to stay
+// readable (theme_config.accent_tokens) and the page sets them on <html>:
+//   --nx-accent(-rgb)   theme accent: navbar, primary buttons, checks, fills
+//   --nx-on-accent      text on the accent (white or near-black, >= 4.5:1)
+//   --nx-ink(-rgb)      accent as text on bright surfaces (links, tabs)
+//   --nx-ink-dark(-rgb) accent as text on dark surfaces
+// Everything else derives from those with color-mix(), then feeds core's own
+// --bs-* / --NavBar-* / --o-* variables so Odoo's markup picks it up.
+
+$-dark: $o-webclient-color-scheme == dark;
+
+// Defaults for the shared default accent (#2b4cf2). :where() keeps them at
+// zero specificity so the early <style> in webclient_bootstrap always wins.
+:where(:root) {
+    --nx-accent: #2b4cf2;
+    --nx-accent-rgb: 43, 76, 242;
+    --nx-accent-deep: #223bbd;
+    --nx-on-accent: #ffffff;
+    --nx-ink: #2b4cf2;
+    --nx-ink-rgb: 43, 76, 242;
+    --nx-ink-dark: #758bf7;
+    --nx-ink-dark-rgb: 117, 139, 247;
+}
+
+:root {
+    // Surfaces and text
+    --nx-bg: #{$o-webclient-background-color};
+    --nx-surface: #{$o-view-background-color};
+    --nx-surface-raised: #{if($-dark, $o-gray-300, $o-white)};
+    --nx-border: #{$o-gray-300};
+    --nx-border-strong: #{$o-gray-400};
+    --nx-text: #{$o-main-text-color};
+    --nx-text-strong: #{$o-gray-900};
+    --nx-text-muted: #{$o-gray-600};
+
+    // Accent family
+    --nx-link: var(#{if($-dark, --nx-ink-dark, --nx-ink)});
+    --nx-link-rgb: var(#{if($-dark, --nx-ink-dark-rgb, --nx-ink-rgb)});
+    --nx-accent-hover: color-mix(in srgb, var(--nx-accent), #000 12%);
+    --nx-accent-active: color-mix(in srgb, var(--nx-accent), #000 22%);
+    --nx-accent-subtle: color-mix(in srgb, var(--nx-accent) #{if($-dark, 18%, 9%)}, var(--nx-surface));
+    --nx-accent-muted: color-mix(in srgb, var(--nx-accent) #{if($-dark, 30%, 18%)}, var(--nx-surface));
+    --nx-accent-border: color-mix(in srgb, var(--nx-link) 45%, var(--nx-surface));
+
+    // Navbar: solid accent; in the dark scheme the accent is folded into the
+    // dark surface so the bar keeps its identity without glowing.
+    --nx-navbar-bg: #{if($-dark, 'color-mix(in srgb, var(--nx-accent) 32%, #{$o-gray-100})', 'var(--nx-accent)')};
+    --nx-navbar-fg: #{if($-dark, $o-gray-900, 'var(--nx-on-accent)')};
+    --nx-navbar-hover: color-mix(in srgb, var(--nx-navbar-fg) 12%, transparent);
+    --nx-navbar-active: color-mix(in srgb, var(--nx-navbar-fg) 20%, transparent);
+
+    // Apps drawer and sidebar: the accent as a surface. The second stop moves
+    // away from the text color (accent_tokens), so labels keep >= 4.5:1.
+    --nx-drawer-bg: #{if($-dark,
+        'linear-gradient(160deg, color-mix(in srgb, var(--nx-accent) 38%, #{$o-gray-100}), color-mix(in srgb, var(--nx-accent) 14%, #{$o-gray-100}))',
+        'linear-gradient(160deg, var(--nx-accent), var(--nx-accent-deep))')};
+    --nx-drawer-fg: #{if($-dark, $o-gray-900, 'var(--nx-on-accent)')};
+    --nx-drawer-muted: color-mix(in srgb, var(--nx-drawer-fg) 85%, transparent);
+    --nx-drawer-tile: color-mix(in srgb, var(--nx-drawer-fg) 9%, transparent);
+    --nx-drawer-hover: color-mix(in srgb, var(--nx-drawer-fg) 16%, transparent);
+    --nx-drawer-active: color-mix(in srgb, var(--nx-drawer-fg) 22%, transparent);
+
+    // Shape, depth, motion
+    --nx-radius-sm: #{$o-border-radius-sm};
+    --nx-radius: #{$o-border-radius};
+    --nx-radius-lg: #{$o-border-radius-lg};
+    --nx-shadow-overlay: #{if($-dark,
+        '0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .45)',
+        '0 1px 2px rgba(21, 24, 30, .06), 0 8px 24px rgba(21, 24, 30, .10)')};
+    --nx-shadow-dialog: #{if($-dark,
+        '0 2px 6px rgba(0, 0, 0, .45), 0 24px 56px rgba(0, 0, 0, .55)',
+        '0 2px 6px rgba(21, 24, 30, .08), 0 24px 56px rgba(21, 24, 30, .18)')};
+    --nx-focus-ring: 0 0 0 2px var(--nx-surface), 0 0 0 4px var(--nx-link);
+    --nx-ease: cubic-bezier(.2, 0, 0, 1);
+    --nx-duration: 120ms;
+
+    // Bridge into Bootstrap's runtime variables (Odoo compiles them with an
+    // empty $prefix: --primary, --link-color, ...)
+    --#{$prefix}primary: var(--nx-accent);
+    --#{$prefix}primary-rgb: var(--nx-accent-rgb);
+    --#{$prefix}primary-text-emphasis: var(--nx-link);
+    --#{$prefix}primary-bg-subtle: var(--nx-accent-subtle);
+    --#{$prefix}primary-border-subtle: var(--nx-accent-border);
+    --#{$prefix}link-color: var(--nx-link);
+    --#{$prefix}link-color-rgb: var(--nx-link-rgb);
+    --#{$prefix}link-hover-color: var(--nx-link);
+    --#{$prefix}link-hover-color-rgb: var(--nx-link-rgb);
+    --#{$prefix}focus-ring-color: color-mix(in srgb, var(--nx-link) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --nx-duration: 0ms;
+    }
+}

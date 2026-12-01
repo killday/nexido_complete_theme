@@ -563,3 +563,768 @@
         }
     }
 }
+
+/* ============================================================================
+   Form Sheet Height/Scroll Stabilization
+   Fixes clipped/shrinking form sheets by restoring a valid flex height chain
+   and using a single vertical scroller for form pages.
+   ============================================================================ */
+
+.o_web_client .o_action_manager .o_action {
+    min-height: 0;
+}
+
+.o_web_client .o_action_manager .o_action,
+.o_web_client .o_action_manager .o_action .o_content,
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer,
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg {
+    min-height: 0;
+}
+
+.o_web_client .o_action_manager .o_action .o_content {
+    overflow: auto !important;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch;
+    min-height: 100% !important;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    width: 100%;
+    overflow: visible !important;
+    min-height: 100%;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_statusbar {
+    position: sticky !important;
+    top: var(--o-navbar-height, #{$o-navbar-height});
+    z-index: 2;
+    flex: 0 0 auto;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_sheet {
+    flex: 0 0 auto;
+    min-width: 650px;
+    min-height: 330px;
+    width: calc(100% - 32px);
+    max-width: 1220px !important;
+    margin: 4.8px auto;
+}
+
+@media (max-width: 767.98px) {
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_sheet {
+        min-width: 0;
+        max-width: calc(100% - 16px) !important;
+    }
+}
+
+/* ============================================================================
+   Form Sheet Layout Hotfix v2
+   Resolves: sheet overlapping statusbar, bottom overflow, excessive side gaps.
+   ============================================================================ */
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer {
+    height: 100% !important;
+    min-height: 0 !important;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: var(--nx-space-2);
+    height: 100% !important;
+    min-height: 0 !important;
+    overflow: auto !important;
+    padding: var(--nx-space-3) !important;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_statusbar {
+    order: 1;
+    flex: 0 0 auto;
+    position: sticky !important;
+    top: var(--o-navbar-height, #{$o-navbar-height});
+    z-index: 3;
+    margin: 0 !important;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_sheet {
+    order: 2;
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0;
+    margin: 0 !important;
+}
+
+@media (max-width: 767.98px) {
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg {
+        padding: var(--nx-space-2) !important;
+    }
+
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+/* ============================================================================
+   Form Sheet Layout Hotfix v3
+   Resolves persistent statusbar overlay and oversized form-check inputs.
+   ============================================================================ */
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_statusbar {
+    position: relative !important;
+    top: auto !important;
+    z-index: 1;
+    margin: 0 0 var(--nx-space-2) 0 !important;
+}
+
+.o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_sheet {
+    padding-top: 0 !important;
+}
+
+.o_web_client .form-check-input,
+.o_web_client .o-checkbox .form-check-input,
+.o_web_client .o_setting_container .o_setting_box .form-check-input {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+    margin-top: 0.125rem !important;
+}
+
+.o_web_client .form-check-input[type="checkbox"],
+.o_web_client .o-checkbox input[type="checkbox"] {
+    border-radius: 3px !important;
+}
+
+.o_web_client .form-check-input[type="radio"],
+.o_web_client .o-checkbox input[type="radio"] {
+    border-radius: 50% !important;
+}
+
+/* ============================================================================
+   Modal Form Parity Hotfix
+   Applies form sheet/statusbar/checkbox behavior inside popup windows.
+   ============================================================================ */
+
+.modal .o_form_view .o_form_sheet_bg,
+.modal.o_technical_modal .o_form_view .o_form_sheet_bg {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: var(--nx-space-2);
+    min-height: 0 !important;
+    overflow: auto !important;
+    padding: var(--nx-space-3) !important;
+}
+
+.modal .o_form_view .o_form_sheet_bg > .o_form_statusbar,
+.modal.o_technical_modal .o_form_view .o_form_sheet_bg > .o_form_statusbar {
+    order: 1;
+    position: relative !important;
+    top: auto !important;
+    z-index: 1;
+    margin: 0 0 var(--nx-space-2) 0 !important;
+}
+
+.modal .o_form_view .o_form_sheet_bg > .o_form_sheet,
+.modal.o_technical_modal .o_form_view .o_form_sheet_bg > .o_form_sheet {
+    order: 2;
+    align-self: stretch;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+}
+
+.modal .form-check-input,
+.modal .o-checkbox .form-check-input,
+.modal.o_technical_modal .form-check-input,
+.modal.o_technical_modal .o-checkbox .form-check-input {
+    width: 16px !important;
+    height: 16px !important;
+    min-width: 16px !important;
+    min-height: 16px !important;
+    max-width: 16px !important;
+    max-height: 16px !important;
+    margin-top: 0.125rem !important;
+}
+
+@media (max-width: 767.98px) {
+    .modal .o_form_view .o_form_sheet_bg,
+    .modal.o_technical_modal .o_form_view .o_form_sheet_bg {
+        padding: var(--nx-space-2) !important;
+    }
+}
+
+/* ============================================================================
+   Tablet Chatter Overlap Hotfix
+   Keeps chatter below form sheet on tablet widths to prevent overlap.
+   ============================================================================ */
+@media (min-width: 768px) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        min-height: 0 !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 100% !important;
+        margin: var(--nx-space-2) 0 0 0 !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        overflow: visible !important;
+        z-index: 1;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer .o_Chatter,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer .o-mail-Chatter {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+/* ============================================================================
+   Mobile Layout Rescue
+   Restores safe single-column flow for form sheet + chatter on phones.
+   ============================================================================ */
+@media (max-width: 767.98px) {
+    .o_web_client .o_action_manager .o_action,
+    .o_web_client .o_action_manager .o_action .o_content,
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer,
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer {
+        display: block !important;
+    }
+
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: var(--nx-space-2) !important;
+        margin: 0 !important;
+    }
+
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_statusbar {
+        position: relative !important;
+        top: auto !important;
+        order: initial;
+        z-index: 1;
+        margin: 0 0 var(--nx-space-2) 0 !important;
+    }
+
+    .o_web_client .o_action_manager .o_action .o_content .o_form_renderer .o_form_sheet_bg > .o_form_sheet {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: initial !important;
+        margin: var(--nx-space-2) 0 0 0 !important;
+        overflow: visible !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer .o_Chatter,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer .o-mail-Chatter {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    .modal .o_form_view .o_form_sheet_bg,
+    .modal.o_technical_modal .o_form_view .o_form_sheet_bg {
+        display: block !important;
+        overflow: visible !important;
+        padding: var(--nx-space-2) !important;
+    }
+
+    .modal .o_form_view .o_form_sheet_bg > .o_form_statusbar,
+    .modal.o_technical_modal .o_form_view .o_form_sheet_bg > .o_form_statusbar {
+        position: relative !important;
+        top: auto !important;
+        margin: 0 0 var(--nx-space-2) 0 !important;
+    }
+
+    .modal .o_form_view .o_form_sheet_bg > .o_form_sheet,
+    .modal.o_technical_modal .o_form_view .o_form_sheet_bg > .o_form_sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+}
+
+/* ============================================================================
+   Final Renderer Stabilization (desktop/tablet/mobile)
+   - Desktop: two-column (sheet + aside chatter), no overlap.
+   - Tablet: stacked (sheet then chatter), no overlap.
+   - Mobile: handled by Mobile Layout Rescue block above.
+   ============================================================================ */
+
+/* Desktop and larger: keep chatter as side panel, never overlay form sheet */
+@media (min-width: 1024.01px) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start !important;
+        flex-wrap: nowrap !important;
+        gap: var(--nx-space-3);
+        min-height: 0 !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        left: auto !important;
+        bottom: auto !important;
+        flex: 0 0 34% !important;
+        width: 34% !important;
+        max-width: 520px !important;
+        min-width: 320px !important;
+        margin: 0 !important;
+        overflow: auto !important;
+        z-index: 1;
+    }
+}
+
+/* Tablet only: force chatter below form sheet */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        left: auto !important;
+        bottom: auto !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: var(--nx-space-2) 0 0 0 !important;
+        overflow: visible !important;
+        z-index: 1;
+    }
+}
+
+/* ============================================================================
+   Tablet Chatter Width Tuning
+   Keeps right-side chatter narrower on tablet/landscape tablet widths.
+   ============================================================================ */
+@media (min-width: 768px) and (max-width: 1366px) {
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        flex: 0 0 28% !important;
+        width: 28% !important;
+        max-width: 360px !important;
+        min-width: 240px !important;
+    }
+}
+
+/* ============================================================================
+   Transitional Desktop UX (1024-1279px)
+   Prevent cramped two-column layout around 1060px by stacking chatter below.
+   ============================================================================ */
+@media (min-width: 1024.01px) and (max-width: 1279.98px) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: var(--nx-space-2);
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        margin: 0 !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        left: auto !important;
+        bottom: auto !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: var(--nx-space-2) 0 0 0 !important;
+        overflow: visible !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* Wide desktop only: keep side chatter panel */
+@media (min-width: 1280px) {
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        flex: 0 0 30% !important;
+        width: 30% !important;
+        max-width: 420px !important;
+        min-width: 300px !important;
+    }
+}
+
+/* ============================================================================
+   Emergency No-Overlap Guard (final precedence)
+   Guarantees chatter never overlays form sheet.
+   ============================================================================ */
+
+/* Small desktop + tablet: always stack (form first, chatter below) */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: block !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        display: block !important;
+        position: static !important;
+        float: none !important;
+        clear: both !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        inset: auto !important;
+        transform: none !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        margin-top: var(--nx-space-2) !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* Wide desktop: enforce non-overlapping 2-column layout */
+@media (min-width: 1280px) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 420px) !important;
+        column-gap: var(--nx-space-3);
+        align-items: start !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg {
+        grid-column: 1;
+        min-width: 0 !important;
+        width: auto !important;
+        max-width: none !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        grid-column: 2;
+        position: relative !important;
+        inset: auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 !important;
+        transform: none !important;
+    }
+}
+
+/* ============================================================================
+   PWA Standalone No-Overlap Override
+   Applies only in installed-app display modes.
+   ============================================================================ */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: block !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        display: block !important;
+        position: static !important;
+        float: none !important;
+        clear: both !important;
+        inset: auto !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        margin-top: var(--nx-space-2) !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* ============================================================================
+   PWA iOS/Touch Fallback No-Overlap
+   Some installed PWAs do not match display-mode media query consistently.
+   ============================================================================ */
+@media (max-width: 1366px) {
+    body.o_touch_device .o_web_client .o_form_view .o_form_renderer,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_form_renderer {
+        display: block !important;
+    }
+
+    body.o_touch_device .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg,
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        display: block !important;
+        position: static !important;
+        float: none !important;
+        clear: both !important;
+        inset: auto !important;
+        transform: none !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+    }
+
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    body.o_touch_device .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    html[data-pwa="1"] .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        margin-top: var(--nx-space-2) !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* ============================================================================
+   PWA Specific 768–1279px No-Overlap Override (Added March 2026)
+   Targets installed app modes specifically in tablet/transitional range.
+   ============================================================================ */
+@media (display-mode: standalone) and (min-width: 768px) and (max-width: 1279.98px),
+       (display-mode: fullscreen) and (min-width: 768px) and (max-width: 1279.98px),
+       (display-mode: minimal-ui) and (min-width: 768px) and (max-width: 1279.98px),
+       (display-mode: window-controls-overlay) and (min-width: 768px) and (max-width: 1279.98px) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: block !important;
+        flex-direction: column !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        display: block !important;
+        position: static !important;
+        float: none !important;
+        clear: both !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        inset: auto !important;
+        transform: none !important;
+        flex: none !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        margin-top: var(--nx-space-2) !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* ============================================================================
+   Browser (Non-PWA) 768–1279px Explicit No-Overlap
+   Final override for regular web browsers to prevent cascade issues.
+   ============================================================================ */
+@media (min-width: 768px) and (max-width: 1279.98px) and (-webkit-min-device-pixel-ratio: 0),
+       (min-width: 768px) and (max-width: 1279.98px) and (display-mode: browser) {
+    .o_web_client .o_form_view .o_form_renderer {
+        display: block !important;
+        flex-direction: column !important;
+    }
+
+    .o_web_client .o_form_view .o_form_renderer .o_form_sheet_bg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        display: block !important;
+        position: static !important;
+        float: none !important;
+        clear: both !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        inset: auto !important;
+        transform: none !important;
+        flex: none !important;
+    }
+
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-aside,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg,
+    .o_web_client .o_form_view .o_FormRenderer_chatterContainer.o-isInFormSheetBg.o-aside {
+        margin-top: var(--nx-space-2) !important;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* ============================================================================
+   Phone Field Overlap Fix (Added March 2026)
+   Prevent call/SMS buttons from overlapping phone number text.
+   ============================================================================ */
+.o_field_phone {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.25rem !important;
+    position: relative !important;
+}
+
+.o_field_phone input[type="tel"],
+.o_field_phone input[type="text"] {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding-right: 2.5rem !important;
+}
+
+.o_field_phone .o_phone_action_btn,
+.o_field_phone button {
+    flex: 0 0 auto !important;
+    padding: 0.25rem 0.5rem !important;
+    white-space: nowrap !important;
+    margin-left: -2.25rem !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+/* Ensure content visibility */
+.o_field_phone input[type="tel"]::placeholder,
+.o_field_phone input[type="text"]::placeholder {
+    color: rgba(0, 0, 0, 0.4);
+}
+
+.o_field_phone input[type="tel"],
+.o_field_phone input[type="text"] {
+    background-clip: padding-box !important;
+}
+
+/* Read-only mode */
+.o_field_phone.o_readonly {
+    display: inline-flex !important;
+}
+
+.o_field_phone.o_readonly input {
+    padding-right: 0 !important;
+}
+
+.o_field_phone.o_readonly .o_phone_action_btn,
+.o_field_phone.o_readonly button {
+    margin-left: 0.5rem !important;
+}

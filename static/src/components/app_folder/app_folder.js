@@ -44,6 +44,13 @@ export class AppFolder extends Component {
         }
     }
 
+    onKeydown(ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            this.props.onClick(this.props.folder);
+        }
+    }
+
     onDragStart(ev) {
         ev.dataTransfer.setData('text/plain', 'folder_' + this.props.folder.id);
         ev.dataTransfer.effectAllowed = 'move';

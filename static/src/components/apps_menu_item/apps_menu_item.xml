@@ -10,28 +10,27 @@
             t-on-dragleave="onDragLeave"
             t-on-drop.prevent.stop="onDrop"
         >
-            <!-- Use fa-ellipsis-v (vertical dots) which is compatible with FontAwesome 4.7 loaded in the page -->
             <i t-if="props.showDragHandle" class="fa fa-ellipsis-v nexidoo-app-menu-item__drag-handle" aria-hidden="true" />
             <a
-                role="button"
+                class="nexidoo-app-menu-item__link"
                 t-att-data-menu-xmlid="props.app.xmlid"
                 t-att-href="props.href"
-                t-on-click.stop="onClick"
+                t-att-aria-current="isActive ? 'page' : false"
+                draggable="false"
+                t-on-click.prevent.stop="onClick"
             >
-                <div
-                    class="position-relative nexidoo-app-item-wrapper"
-                    t-att-data-menu-xmlid="props.app.xmlid"
-                >
+                <span class="nexidoo-app-item-wrapper">
                     <img
-                        class="nexidoo-app-menu-item__icon rounded-3"
+                        class="nexidoo-app-menu-item__icon"
                         draggable="false"
+                        alt=""
                         t-att-src="webIconData"
                     />
-                    <i t-if="isActive" class="fa fa-check-circle nexidoo-app-menu-item__active" />
-                </div>
+                </span>
                 <span class="nexidoo-app-menu-item__name" t-att-title="props.app.name">
                     <t t-out="props.app.name" />
                 </span>
+                <span t-if="isActive" class="nexidoo-app-menu-item__active" aria-hidden="true"/>
             </a>
         </div>
     </t>
