@@ -6,6 +6,7 @@
 //   --nx-on-accent      text on the accent (white or near-black, >= 4.5:1)
 //   --nx-ink(-rgb)      accent as text on bright surfaces (links, tabs)
 //   --nx-ink-dark(-rgb) accent as text on dark surfaces
+//   --nx-drawer(-deep)  accent deepened for white text (>= 5:1): drawer, sidebar
 // Everything else derives from those with color-mix(), then feeds core's own
 // --bs-* / --NavBar-* / --o-* variables so Odoo's markup picks it up.
 
@@ -22,6 +23,8 @@ $-dark: $o-webclient-color-scheme == dark;
     --nx-ink-rgb: 43, 76, 242;
     --nx-ink-dark: #758bf7;
     --nx-ink-dark-rgb: 117, 139, 247;
+    --nx-drawer: #2b4cf2;
+    --nx-drawer-deep: #233ec6;
 }
 
 :root {
@@ -36,6 +39,7 @@ $-dark: $o-webclient-color-scheme == dark;
     --nx-text-muted: #{$o-gray-600};
 
     // Accent family
+    --nx-brand: var(--nx-accent); // the theme accent, for places that redefine --nx-accent
     --nx-link: var(#{if($-dark, --nx-ink-dark, --nx-ink)});
     --nx-link-rgb: var(#{if($-dark, --nx-ink-dark-rgb, --nx-ink-rgb)});
     --nx-accent-hover: color-mix(in srgb, var(--nx-accent), #000 12%);
@@ -51,14 +55,15 @@ $-dark: $o-webclient-color-scheme == dark;
     --nx-navbar-hover: color-mix(in srgb, var(--nx-navbar-fg) 12%, transparent);
     --nx-navbar-active: color-mix(in srgb, var(--nx-navbar-fg) 20%, transparent);
 
-    // Apps drawer and sidebar: the accent as a surface. The second stop moves
-    // away from the text color (accent_tokens), so labels keep >= 4.5:1.
+    // Apps drawer and sidebar: the accent as a surface, deepened on the server
+    // (accent_tokens) just enough for white text to stay >= 5:1, so light
+    // accents (green, orange) keep readable labels.
     --nx-drawer-bg: #{if($-dark,
         'linear-gradient(160deg, color-mix(in srgb, var(--nx-accent) 38%, #{$o-gray-100}), color-mix(in srgb, var(--nx-accent) 14%, #{$o-gray-100}))',
-        'linear-gradient(160deg, var(--nx-accent), var(--nx-accent-deep))')};
+        'linear-gradient(160deg, var(--nx-drawer), var(--nx-drawer-deep))')};
     // One flat colour from that range, for surfaces that cannot take a gradient
-    --nx-drawer-solid: #{if($-dark, 'color-mix(in srgb, var(--nx-accent) 26%, #{$o-gray-100})', 'var(--nx-accent-deep)')};
-    --nx-drawer-fg: #{if($-dark, $o-gray-900, 'var(--nx-on-accent)')};
+    --nx-drawer-solid: #{if($-dark, 'color-mix(in srgb, var(--nx-accent) 26%, #{$o-gray-100})', 'var(--nx-drawer)')};
+    --nx-drawer-fg: #{if($-dark, $o-gray-900, '#ffffff')};
     --nx-drawer-muted: color-mix(in srgb, var(--nx-drawer-fg) 85%, transparent);
     --nx-drawer-tile: color-mix(in srgb, var(--nx-drawer-fg) 9%, transparent);
     --nx-drawer-hover: color-mix(in srgb, var(--nx-drawer-fg) 16%, transparent);

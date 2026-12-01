@@ -26,9 +26,7 @@
             <!-- Drawer Mode: the apps overlay below the navbar -->
             <AppsOverlay
                 t-if="state.open and isDrawer"
-                folders="state.folders"
                 appPositions="state.appPositions"
-                reloadFolders.bind="_loadFolders"
                 reloadPositions.bind="_loadAppPositions"
                 onSelect.bind="onNavBarDropdownItemSelection"
                 onClose.bind="close"

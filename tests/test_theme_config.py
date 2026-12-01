@@ -75,6 +75,11 @@ class TestThemeConfig(TransactionCase):
                 theme_config.contrast(tokens['on_accent'], tokens['accent_deep']), 4.5, accent)
             self.assertGreaterEqual(theme_config.contrast(tokens['ink'], light_surface), 4.5, accent)
             self.assertGreaterEqual(theme_config.contrast(tokens['ink_dark'], dark_surface), 4.5, accent)
+            # Drawer and sidebar: white text on the deepened accent and its gradient stop
+            self.assertGreaterEqual(theme_config.contrast('#ffffff', tokens['drawer']), 5.0, accent)
+            self.assertGreaterEqual(theme_config.contrast('#ffffff', tokens['drawer_deep']), 5.0, accent)
+            # Accent text (badges, links) on the drawer's white cards
+            self.assertGreaterEqual(theme_config.contrast(tokens['ink'], '#ffffff'), 4.5, accent)
 
     def test_find_active_returns_css_variables(self):
         data = self.Theme.with_user(self.user_a).find_active()
@@ -82,6 +87,7 @@ class TestThemeConfig(TransactionCase):
         self.assertEqual(css['--nx-accent'], '#112233')
         self.assertEqual(css['--nx-accent-rgb'], '17, 34, 51')
         self.assertEqual(css['--nx-on-accent'], '#ffffff')
+        self.assertEqual(css['--nx-drawer'], '#112233')
         self.assertEqual(data['menu_type'], 'drawer')
         self.assertFalse(data['is_user_choice'])
 

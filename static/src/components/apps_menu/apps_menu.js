@@ -41,7 +41,6 @@ export class AppsMenu extends Component {
             open: false,
             filteredApps: [],
             searching: false,
-            folders: [],
             appPositions: {},
             draggedApp: null,
             hoverApp: null,
@@ -55,7 +54,6 @@ export class AppsMenu extends Component {
         
         onWillStart(async () => {
             await this._loadAppPositions();
-            await this._loadFolders();
             this.state.filteredApps = this.allAppsSorted;
         });
         
@@ -73,7 +71,7 @@ export class AppsMenu extends Component {
         
         // Escape closes the sidebar; the search field only keeps it while it
         // still has text to clear (see AppsMenuSearchBar). The overlay
-        // registers its own Escape (folder dialog first, then itself).
+        // registers its own Escape (an open name field first, then itself).
         useHotkey("escape", () => this.close(), {
             bypassEditableProtection: true,
             isAvailable: () => this.state.open && this.isSidebar,
@@ -152,20 +150,12 @@ export class AppsMenu extends Component {
         this.state.appPositions = this.appPositions;
     }
 
-    async _loadFolders() {
-        try {
-            this.state.folders = await this.orm.call('app.folder', 'get_user_folders', []);
-        } catch (e) {
-            this.state.folders = [];
-        }
-    }
-
     get apps() {
         return this.menuService.getApps();
     }
 
     get allAppsSorted() {
-        // Get ALL apps including those in folders (for sidebar mode)
+        // Every app, in the user's order (sidebar mode)
         return [...this.apps].sort((a, b) => {
             const posA = this.appPositions[a.id] ?? 999;
             const posB = this.appPositions[b.id] ?? 999;

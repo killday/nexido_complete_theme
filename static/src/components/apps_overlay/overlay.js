@@ -2,36 +2,37 @@
 /**
  * Nexidoo apps overlay (drawer mode of the apps menu)
  *
- * Header with Back / breadcrumb / Edit / close, search with result count,
- * recently used apps, folders, and every app grouped by category, as tiles
- * (list) or as a kanban board with a column per category. List tiles only
- * become draggable in Edit mode; kanban cards always are, since arranging is
- * what that view is for. Colours come from overlay_tokens.scss through
+ * Header with Back / breadcrumb / close, search with result count, a row of
+ * recently used apps, and every app grouped by category, as tiles (list) or
+ * as a board with a card per category (kanban). Arranging happens on the
+ * board: apps are dragged between cards, cards are renamed and rearranged,
+ * and the cards pack into a grid (a tall card has short ones beside it). Colours come from overlay_tokens.scss through
  * data-theme on the root, which follows the design of the user's theme
  * (systray picker), so switching theme never touches layout.
  */
 
-import { Component, onMounted, onPatched, onWillStart, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { loadCSS } from "@web/core/assets";
 import { user } from "@web/core/user";
 import { useAutofocus, useService } from "@web/core/utils/hooks";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
-import { fuzzyLookup } from "@web/core/utils/search";
 import { AppMenuItem } from "@nexidoo_complete_theme/components/apps_menu_item/apps_menu_item";
-import { AppFolder } from "@nexidoo_complete_theme/components/app_folder/app_folder";
 import { AppsMenuSearchBar } from "@nexidoo_complete_theme/components/searchbar/searchbar";
 import {
     RECENTS_SHOWN,
     clearRecents,
-    defaultFolderSpecs,
     getAllAppsView,
     getRecents,
+    buildCategories,
+    customKey,
+    getCustomCategories,
+    newCustomKey,
+    OTHER_CATEGORY,
     groupApps,
-    isFoldersSeeded,
-    markFoldersSeeded,
-    naturalCategoryOf,
+    naturalCategoryKey,
     setAllAppsView,
+    setCustomCategories,
 } from "./overlay_catalog";
 
 const { DateTime } = luxon;
@@ -43,19 +44,18 @@ let fontsRequested = false;
 const FOCUSABLE =
     'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-// Dropping on the middle half of a tile makes a folder, near its edges reorders
-const FOLDER_DROP_HALF_WIDTH = 0.25;
+// While dragging, a scroll step larger than this (px) is a jump and is undone
+const DRAG_SCROLL_JUMP = 150;
 
-// Alt + arrow on a kanban card: [column step, position step]
-const CARD_MOVES = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+// Collapsed for non-admin roles (also holds Settings and Apps, see get_app_store_categories)
+const ADMIN_CATEGORY = "base.module_category_administration";
+
 
 export class AppsOverlay extends Component {
     static template = "nexidoo_complete_theme.AppsOverlay";
-    static components = { AppMenuItem, AppFolder, AppsMenuSearchBar };
+    static components = { AppMenuItem, AppsMenuSearchBar };
     static props = {
-        folders: Array,
         appPositions: Object,
-        reloadFolders: Function,
         reloadPositions: Function,
         onSelect: Function,
         onClose: Function,
@@ -67,25 +67,25 @@ export class AppsOverlay extends Component {
         this.orm = useService("orm");
         this.notification = useService("notification");
         this.rootRef = useRef("root");
-        this.folderDialogRef = useRef("folderDialog");
+        this.boardRef = useRef("board");
         this.userId = user.userId;
         this.themeState = useState(useService("nexidoo_theme").state);
 
         this.state = useState({
             query: "",
-            editing: false,
-            openFolderId: null,
-            creatingFolder: false,
-            newFolderName: "",
             showAllGroups: false,
             allView: getAllAppsView(this.userId),
             categories: {}, // {appId: categoryKey} chosen in the kanban view
-            liveMessage: "", // announced after a keyboard move
+            store: { categories: [], apps: {} }, // Apps-module categories (server)
+            layout: { order: [], labels: {}, custom: [] }, // card order, names, own categories (server)
+            creatingCategory: false,
+            newCategoryName: "",
+            renamingKey: null,
+            renameValue: "",
             recents: getRecents(this.userId),
-            dropTarget: null, // {key, mode: "before"|"after"|"folder"}
+            dropTarget: null, // {key, mode: "before"|"after"|"end"}
         });
-        this.drag = null; // {type: "app"|"folder", id}
-        this.focusCardAfterRender = null; // app id, after a keyboard move
+        this.drag = null; // {type: "app"|"category", id}
         this.role = { label: _t("User"), collapseAdmin: true };
 
         onWillStart(async () => {
@@ -100,7 +100,7 @@ export class AppsOverlay extends Component {
             } else if (isBilling) {
                 this.role = { label: _t("Billing"), collapseAdmin: true };
             }
-            await Promise.all([this._seedDefaultFolders(), this._loadCategories()]);
+            await this._loadCategories();
         });
 
         onMounted(() => {
@@ -110,40 +110,57 @@ export class AppsOverlay extends Component {
             }
         });
 
-        // body.editing while organising, removed again on exit or close
-        useEffect(
-            (editing) => {
-                document.body.classList.toggle("editing", editing);
-                return () => document.body.classList.remove("editing");
-            },
-            () => [this.state.editing]
-        );
-        onWillUnmount(() => document.body.classList.remove("editing"));
+        // Focus the new category / rename field when it appears
+        useAutofocus({ refName: "categoryName" });
+        useAutofocus({ refName: "renameInput", selectAll: true });
 
-        // A keyboard move re-renders the board and drops focus: put it back
-        // on the moved card once OWL has patched the DOM
-        onPatched(() => {
-            const appId = this.focusCardAfterRender;
-            if (appId) {
-                this.focusCardAfterRender = null;
-                this.rootRef.el?.querySelector(`[data-nx-card="${appId}"] [data-nx-tile]`)?.focus();
-            }
+        // Board: each card spans as many grid rows as its height needs, so
+        // short cards fill the space beside tall ones (see .nx-board)
+        useEffect(() => this._packBoard());
+        const onResize = () => this._packBoard();
+        onMounted(() => {
+            window.addEventListener("resize", onResize);
+            document.fonts?.ready.then(onResize); // text height settles once fonts load
         });
 
-        // Focus the new folder name field when it appears
-        useAutofocus();
+        // Hold the drawer's scroll position while something is dragged: the
+        // browser's small edge auto-scroll steps pass, a jump is undone
+        this.dragScrollTop = null;
+        const root = () => this.rootRef.el;
+        const onDragStartCapture = () => {
+            this.dragScrollTop = root()?.scrollTop ?? null;
+        };
+        const onDragFinished = () => {
+            this.dragScrollTop = null;
+        };
+        const onScroll = () => {
+            const el = root();
+            if (!el || this.dragScrollTop === null) {
+                return;
+            }
+            if (Math.abs(el.scrollTop - this.dragScrollTop) > DRAG_SCROLL_JUMP) {
+                el.scrollTop = this.dragScrollTop;
+            } else {
+                this.dragScrollTop = el.scrollTop;
+            }
+        };
+        onMounted(() => {
+            const el = root();
+            el.addEventListener("dragstart", onDragStartCapture, true);
+            el.addEventListener("dragend", onDragFinished, true);
+            el.addEventListener("drop", onDragFinished, true);
+            el.addEventListener("scroll", onScroll, { passive: true });
+        });
+        onWillUnmount(() => {
+            const el = root();
+            el?.removeEventListener("dragstart", onDragStartCapture, true);
+            el?.removeEventListener("dragend", onDragFinished, true);
+            el?.removeEventListener("drop", onDragFinished, true);
+            el?.removeEventListener("scroll", onScroll);
+        });
+        onWillUnmount(() => window.removeEventListener("resize", onResize));
 
-        // Move focus into the folder dialog when it opens
-        useEffect(
-            (folderId) => {
-                if (folderId) {
-                    this.folderDialogRef.el?.querySelector(FOCUSABLE)?.focus();
-                }
-            },
-            () => [this.state.openFolderId]
-        );
-
-        // Escape: cancel the folder name, then the folder dialog, then the overlay.
+        // Escape: cancel a category name being typed, then close the overlay.
         // The search field keeps Escape while it still has text (AppsMenuSearchBar).
         useHotkey("escape", () => this.onEscape(), { bypassEditableProtection: true });
     }
@@ -162,16 +179,8 @@ export class AppsOverlay extends Component {
         return Object.fromEntries(this.menuService.getApps().map((app) => [app.id, app]));
     }
 
-    get folders() {
-        return [...this.props.folders].sort((a, b) => a.position - b.position);
-    }
-
     get currentApp() {
         return this.menuService.getCurrentApp();
-    }
-
-    get openFolder() {
-        return this.props.folders.find((f) => f.id === this.state.openFolderId) || null;
     }
 
     get recentItems() {
@@ -185,17 +194,31 @@ export class AppsOverlay extends Component {
     _withCollapsed(groups) {
         return groups.map((group) => ({
             ...group,
-            collapsed: group.key === "admin" && this.role.collapseAdmin && !this.state.showAllGroups,
+            collapsed: group.key === ADMIN_CATEGORY && this.role.collapseAdmin && !this.state.showAllGroups,
         }));
     }
 
     get groups() {
-        return this._withCollapsed(groupApps(this.apps, this.state.categories));
+        return this._withCollapsed(
+            groupApps(this.apps, this.categoryList, this.state.store, this.state.categories)
+        );
     }
 
-    /** Kanban columns: every category, empty ones included as drop targets */
+    /**
+     * Kanban cards: categories holding apps, plus the user's own empty ones
+     * (just made, to drop apps into); other empty cards are hidden.
+     */
     get columns() {
-        return this._withCollapsed(groupApps(this.apps, this.state.categories, { includeEmpty: true }));
+        return this._withCollapsed(
+            groupApps(this.apps, this.categoryList, this.state.store, this.state.categories, {
+                includeEmpty: true,
+            }).filter((col) => col.apps.length || col.custom)
+        );
+    }
+
+    /** Apps-module categories, then the user's own, then Other */
+    get categoryList() {
+        return buildCategories(this.state.store, this.state.categories, this.state.layout);
     }
 
     get isKanban() {
@@ -204,17 +227,6 @@ export class AppsOverlay extends Component {
 
     get hasCollapsedGroup() {
         return this.groups.some((g) => g.collapsed);
-    }
-
-    get matchedFolders() {
-        const query = this.state.query.trim();
-        if (!query) {
-            return this.folders;
-        }
-        const byId = this.appsById;
-        const names = (folder) =>
-            [folder.name, ...folder.app_ids.map((id) => byId[id]?.name || "")].join(" ");
-        return fuzzyLookup(query, this.folders, names);
     }
 
     // = Header
@@ -271,16 +283,11 @@ export class AppsOverlay extends Component {
         this.props.onSelect(app);
     }
 
-    onSelectFolderApp(app) {
-        this.state.openFolderId = null;
-        this.props.onSelect(app);
-    }
-
     onEscape() {
-        if (this.state.creatingFolder) {
-            this.cancelNewFolder();
-        } else if (this.state.openFolderId) {
-            this.closeFolder();
+        if (this.state.renamingKey) {
+            this.cancelRename();
+        } else if (this.state.creatingCategory) {
+            this.cancelNewCategory();
         } else {
             this.close();
         }
@@ -301,132 +308,15 @@ export class AppsOverlay extends Component {
         setAllAppsView(this.userId, view);
     }
 
-    toggleEditing() {
-        this.state.editing = !this.state.editing;
-        this.state.dropTarget = null;
-    }
-
     toggleAllGroups() {
         this.state.showAllGroups = !this.state.showAllGroups;
     }
 
-    // = Folders
-    // ------------------------------------------------------------------------
-
-    async _seedDefaultFolders() {
-        if (this.props.folders.length || isFoldersSeeded(this.userId)) {
-            return;
-        }
-        markFoldersSeeded(this.userId);
-        const specs = defaultFolderSpecs(this.menuService.getApps());
-        try {
-            for (const [position, spec] of specs.entries()) {
-                await this.orm.call("app.folder", "create_folder", [spec.name, spec.appIds, position]);
-            }
-            await this.props.reloadFolders();
-        } catch {
-            // Folders model missing (module not upgraded): the overlay works without folders
-        }
-    }
-
-    openFolderDialog(folder) {
-        if (this.drag) {
-            return;
-        }
-        this.state.openFolderId = folder.id;
-    }
-
-    closeFolder() {
-        const id = this.state.openFolderId;
-        this.state.openFolderId = null;
-        // Hand focus back to the folder tile that opened the dialog
-        requestAnimationFrame(() =>
-            this.rootRef.el?.querySelector(`.nexidoo-app-folder[data-folder-id="${id}"]`)?.focus()
-        );
-    }
-
-    startNewFolder() {
-        this.state.creatingFolder = true;
-        this.state.newFolderName = "";
-    }
-
-    cancelNewFolder() {
-        this.state.creatingFolder = false;
-        this.state.newFolderName = "";
-    }
-
-    /** Enter (form submit) or leaving the field; runs once per new folder */
-    async confirmNewFolder() {
-        if (!this.state.creatingFolder) {
-            return;
-        }
-        const name = this.state.newFolderName.trim();
-        if (!name) {
-            this.cancelNewFolder();
-            return;
-        }
-        this.cancelNewFolder();
-        const folder = await this._createFolder(name, []);
-        if (folder) {
-            // A new folder is empty: switch to Edit mode so apps can be dropped in
-            this.state.editing = true;
-        }
-    }
-
-    async _createFolder(name, appIds) {
-        try {
-            const folder = await this.orm.call("app.folder", "create_folder", [
-                name,
-                appIds,
-                this.props.folders.length,
-            ]);
-            await this.props.reloadFolders();
-            return folder;
-        } catch {
-            this.notification.add(_t("Folders need the module to be upgraded first."), { type: "danger" });
-            return null;
-        }
-    }
-
-    async renameFolder(ev) {
-        const folder = this.openFolder;
-        const name = ev.target.value.trim();
-        if (!folder || !name || name === folder.name) {
-            ev.target.value = folder?.name || "";
-            return;
-        }
-        await this.orm.call("app.folder", "update_folder", [folder.id, { name }]);
-        await this.props.reloadFolders();
-    }
-
-    async deleteFolder() {
-        const folder = this.openFolder;
-        if (!folder) {
-            return;
-        }
-        this.state.openFolderId = null;
-        await this.orm.call("app.folder", "delete_folder", [folder.id]);
-        await this.props.reloadFolders();
-        this.notification.add(_t('Folder "%s" deleted', folder.name), { type: "info" });
-    }
-
-    async removeFromFolder(appId) {
-        const folder = this.openFolder;
-        if (folder) {
-            await this.orm.call("app.folder", "remove_app_from_folder", [folder.id, appId]);
-            await this.props.reloadFolders();
-        }
-    }
-
-    // = Drag and drop (Edit mode only)
+    // = Kanban: drag apps between category cards, pack the cards in a grid
     // ------------------------------------------------------------------------
 
     onAppDragStart(app) {
         this.drag = { type: "app", id: app.id };
-    }
-
-    onFolderDragStart(folder) {
-        this.drag = { type: "folder", id: folder.id };
     }
 
     onDragEnd() {
@@ -434,141 +324,253 @@ export class AppsOverlay extends Component {
         this.state.dropTarget = null;
     }
 
-    _dropMode(ev) {
-        const rect = ev.currentTarget.getBoundingClientRect();
-        const x = (ev.clientX - rect.left) / rect.width;
-        if (Math.abs(x - 0.5) < FOLDER_DROP_HALF_WIDTH) {
-            return "folder";
-        }
-        return x < 0.5 ? "before" : "after";
-    }
-
-    onAppDragOver(app, ev) {
-        if (!this.drag || (this.drag.type === "app" && this.drag.id === app.id)) {
-            return;
-        }
-        const mode = this.drag.type === "app" ? this._dropMode(ev) : null;
-        const key = `app_${app.id}`;
-        if (mode && (this.state.dropTarget?.key !== key || this.state.dropTarget.mode !== mode)) {
-            this.state.dropTarget = { key, mode };
-        }
-    }
-
-    onAppDragLeave(app) {
-        if (this.state.dropTarget?.key === `app_${app.id}`) {
-            this.state.dropTarget = null;
-        }
-    }
-
-    onFolderDragOver(folder) {
-        if (this.drag && !(this.drag.type === "folder" && this.drag.id === folder.id)) {
-            this.state.dropTarget = { key: `folder_${folder.id}`, mode: "folder" };
-        }
-    }
-
-    onFolderDragLeave(folder) {
-        if (this.state.dropTarget?.key === `folder_${folder.id}`) {
-            this.state.dropTarget = null;
-        }
-    }
-
     dropClass(key) {
         const target = this.state.dropTarget;
         return target && target.key === key ? `nx-drop-${target.mode}` : "";
     }
 
-    async onAppDrop(targetApp, ev) {
-        const drag = this.drag;
-        const mode = this.state.dropTarget?.mode || this._dropMode(ev);
-        this.onDragEnd();
-        if (!drag || drag.type !== "app" || drag.id === targetApp.id) {
+    /**
+     * Masonry packing: the board has small fixed rows (grid-auto-rows) and
+     * fills gaps (grid-auto-flow: dense); each card spans the rows its
+     * content needs, so one-row cards sit beside a card two or three rows tall.
+     */
+    _packBoard() {
+        const board = this.boardRef.el;
+        if (!board) {
             return;
         }
-        if (mode === "folder") {
-            const folder = await this._createFolder(_t("New folder"), [targetApp.id, drag.id]);
-            if (folder?.id) {
-                this.state.openFolderId = folder.id;
-                // Name it straight away
-                requestAnimationFrame(() => this.folderDialogRef.el?.querySelector("input")?.select());
+        const style = getComputedStyle(board);
+        const row = parseFloat(style.gridAutoRows) || 4;
+        const gap = parseFloat(style.rowGap) || 0;
+        // Cards are top-aligned, so their height is their content's whatever
+        // they span; never reset spans first, as that collapses the board for
+        // a moment and the drawer scrolls back to the top (e.g. on drag over)
+        for (const card of board.children) {
+            const height = card.getBoundingClientRect().height;
+            const span = `span ${Math.max(1, Math.ceil((height + gap) / (row + gap)))}`;
+            if (card.style.gridRowEnd !== span) {
+                card.style.gridRowEnd = span;
             }
-            return;
-        }
-        const order = this.apps.map((app) => app.id).filter((id) => id !== drag.id);
-        const index = order.indexOf(targetApp.id) + (mode === "after" ? 1 : 0);
-        order.splice(index, 0, drag.id);
-        const positions = Object.fromEntries(order.map((id, i) => [id, i]));
-        await this.orm.call("user.app.position", "save_user_app_positions", [positions]);
-        await this.props.reloadPositions();
-    }
-
-    async onFolderDrop(folder) {
-        const drag = this.drag;
-        this.onDragEnd();
-        if (!drag) {
-            return;
-        }
-        if (drag.type === "app") {
-            if (!folder.app_ids.includes(drag.id)) {
-                await this.orm.call("app.folder", "add_app_to_folder", [folder.id, drag.id]);
-                await this.props.reloadFolders();
-                const app = this.appsById[drag.id];
-                this.notification.add(_t("%(app)s added to %(folder)s", { app: app?.name, folder: folder.name }), {
-                    type: "success",
-                });
-            }
-        } else if (drag.id !== folder.id) {
-            const order = this.folders.map((f) => f.id).filter((id) => id !== drag.id);
-            order.splice(order.indexOf(folder.id), 0, drag.id);
-            for (const [position, id] of order.entries()) {
-                await this.orm.call("app.folder", "update_folder", [id, { position }]);
-            }
-            await this.props.reloadFolders();
         }
     }
-
-    // Reordering inside the folder dialog
-    onFolderAppDragStart(appId) {
-        if (this.state.editing) {
-            this.drag = { type: "folderApp", id: appId };
-        }
-    }
-
-    onFolderAppDragOver(appId) {
-        if (this.drag?.type === "folderApp" && this.drag.id !== appId) {
-            this.state.dropTarget = { key: `fapp_${appId}`, mode: "before" };
-        }
-    }
-
-    async onFolderAppDrop(targetId) {
-        const drag = this.drag;
-        const folder = this.openFolder;
-        this.onDragEnd();
-        if (drag?.type !== "folderApp" || !folder || drag.id === targetId) {
-            return;
-        }
-        const appIds = folder.app_ids.filter((id) => id !== drag.id);
-        appIds.splice(appIds.indexOf(targetId), 0, drag.id);
-        await this.orm.call("app.folder", "update_folder", [folder.id, { app_ids: appIds }]);
-        await this.props.reloadFolders();
-    }
-
-    // = Kanban: drag cards between category columns (always on in this view)
-    // ------------------------------------------------------------------------
 
     async _loadCategories() {
-        try {
-            this.state.categories = await this.orm.call("user.app.position", "get_user_app_categories", []);
-        } catch {
-            this.state.categories = {}; // module not upgraded yet: natural categories
+        const call = (method, fallback) =>
+            this.orm.call("user.app.position", method, []).catch(() => fallback);
+        const [categories, store, layout] = await Promise.all([
+            call("get_user_app_categories", {}),
+            call("get_app_store_categories", { categories: [], apps: {} }),
+            call("get_category_layout", null),
+        ]);
+        this.state.categories = categories;
+        this.state.store = store;
+        if (layout) {
+            this.state.layout = layout;
+            await this._adoptBrowserCategories();
         }
+    }
+
+    /** Own categories an earlier version kept in this browser go to the server layout */
+    async _adoptBrowserCategories() {
+        const names = getCustomCategories(this.userId);
+        if (!names.length) {
+            return;
+        }
+        const layout = this.state.layout;
+        const custom = [...layout.custom];
+        const labels = { ...layout.labels };
+        for (const name of names) {
+            const key = customKey(name);
+            if (!custom.includes(key)) {
+                custom.push(key);
+                labels[key] = labels[key] || name.trim();
+            }
+        }
+        if (await this._saveLayout({ ...layout, custom, labels })) {
+            setCustomCategories(this.userId, []);
+        }
+    }
+
+    /** Show the new layout straight away and store it; put the old one back on failure */
+    async _saveLayout(layout) {
+        const previous = this.state.layout;
+        this.state.layout = layout;
+        try {
+            await this.orm.call("user.app.position", "save_category_layout", [layout]);
+            return true;
+        } catch {
+            this.state.layout = previous;
+            this.notification.add(_t("The category layout could not be saved."), { type: "danger" });
+            return false;
+        }
+    }
+
+    /** Another category already has this name (case-insensitive) */
+    _labelTaken(name, exceptKey = null) {
+        const lower = name.toLowerCase();
+        const taken = this.categoryList.find((c) => c.key !== exceptKey && c.label.toLowerCase() === lower);
+        if (taken) {
+            this.notification.add(_t("There is already a category called %s.", taken.label), {
+                type: "warning",
+            });
+        }
+        return Boolean(taken);
+    }
+
+    // = The user's own categories (kanban view)
+    // ------------------------------------------------------------------------
+
+    startNewCategory() {
+        this.state.creatingCategory = true;
+        this.state.newCategoryName = "";
+    }
+
+    cancelNewCategory() {
+        this.state.creatingCategory = false;
+        this.state.newCategoryName = "";
+    }
+
+    confirmNewCategory() {
+        if (!this.state.creatingCategory) {
+            return;
+        }
+        const name = this.state.newCategoryName.trim();
+        this.cancelNewCategory();
+        if (!name || this._labelTaken(name)) {
+            return;
+        }
+        // A new card goes first, so it is in view to drop apps into
+        const key = newCustomKey();
+        const layout = this.state.layout;
+        const order = this.categoryList.map((c) => c.key).filter((k) => k !== OTHER_CATEGORY.key);
+        return this._saveLayout({
+            order: [key, ...order],
+            custom: [...layout.custom, key],
+            labels: { ...layout.labels, [key]: name },
+        });
+    }
+
+    onNewCategoryKeydown(ev) {
+        if (ev.key === "Escape") {
+            ev.stopPropagation();
+            this.cancelNewCategory();
+        }
+    }
+
+    /** Remove one of the user's own categories; only offered once it is empty */
+    removeCategory(column) {
+        if (!column.custom || column.apps.length) {
+            return;
+        }
+        const layout = this.state.layout;
+        const labels = { ...layout.labels };
+        delete labels[column.key];
+        return this._saveLayout({
+            order: layout.order.filter((key) => key !== column.key),
+            custom: layout.custom.filter((key) => key !== column.key),
+            labels,
+        });
+    }
+
+    // = Rename a category card (an empty name gives the default back)
+    // ------------------------------------------------------------------------
+
+    startRename(column) {
+        this.state.renamingKey = column.key;
+        this.state.renameValue = column.label;
+    }
+
+    cancelRename() {
+        this.state.renamingKey = null;
+        this.state.renameValue = "";
+    }
+
+    confirmRename() {
+        const key = this.state.renamingKey;
+        if (!key) {
+            return;
+        }
+        const column = this.categoryList.find((c) => c.key === key);
+        const name = this.state.renameValue.trim();
+        this.cancelRename();
+        if (!column || name === column.label || (name && this._labelTaken(name, key))) {
+            return;
+        }
+        const labels = { ...this.state.layout.labels };
+        if (!name || (name === column.defaultLabel && !column.custom)) {
+            if (column.custom) {
+                return; // an own category keeps a name
+            }
+            delete labels[key];
+        } else {
+            labels[key] = name;
+        }
+        return this._saveLayout({ ...this.state.layout, labels });
+    }
+
+    onRenameKeydown(ev) {
+        if (ev.key === "Escape") {
+            ev.stopPropagation();
+            this.cancelRename();
+        } else if (ev.key === "Enter") {
+            ev.preventDefault();
+            this.confirmRename();
+        }
+    }
+
+    // = Rearrange category cards: drag a card by its title bar
+    // ------------------------------------------------------------------------
+
+    onCategoryDragStart(column, ev) {
+        if (column.key === OTHER_CATEGORY.key || this.state.renamingKey === column.key) {
+            ev.preventDefault();
+            return;
+        }
+        this.drag = { type: "category", id: column.key };
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", column.label); // needed by Firefox to start a drag
+    }
+
+    _categoryDragOver(column, el, ev) {
+        if (column.key === this.drag.id || column.key === OTHER_CATEGORY.key) {
+            return;
+        }
+        const rect = el.getBoundingClientRect();
+        const mode = ev.clientX - rect.left < rect.width / 2 ? "before" : "after";
+        const key = `col_${column.key}`;
+        if (this.state.dropTarget?.key !== key || this.state.dropTarget.mode !== mode) {
+            this.state.dropTarget = { key, mode };
+        }
+    }
+
+    /** Move a card before or after another one and store the new card order */
+    moveCategory(key, targetKey, mode) {
+        if (key === targetKey || targetKey === OTHER_CATEGORY.key) {
+            return;
+        }
+        const order = this.categoryList.map((c) => c.key).filter((k) => k !== OTHER_CATEGORY.key && k !== key);
+        const index = order.indexOf(targetKey);
+        if (index === -1) {
+            return;
+        }
+        order.splice(index + (mode === "after" ? 1 : 0), 0, key);
+        return this._saveLayout({ ...this.state.layout, order });
     }
 
     _cardMode(ev) {
         const rect = ev.currentTarget.getBoundingClientRect();
-        return ev.clientY - rect.top < rect.height / 2 ? "before" : "after";
+        return ev.clientX - rect.left < rect.width / 2 ? "before" : "after";
+    }
+
+    _columnOfApp(appId) {
+        return this.columns.find((col) => col.apps.some((a) => a.id === appId));
     }
 
     onCardDragOver(app, ev) {
+        if (this.drag?.type === "category") {
+            this._categoryDragOver(this._columnOfApp(app.id), ev.currentTarget.closest(".nx-col"), ev);
+            return;
+        }
         if (this.drag?.type !== "app" || this.drag.id === app.id) {
             return;
         }
@@ -589,6 +591,9 @@ export class AppsOverlay extends Component {
         const drag = this.drag;
         const mode = this.state.dropTarget?.mode || this._cardMode(ev);
         this.onDragEnd();
+        if (drag?.type === "category") {
+            return this.moveCategory(drag.id, this._columnOfApp(targetApp.id).key, mode);
+        }
         if (drag?.type !== "app" || drag.id === targetApp.id) {
             return;
         }
@@ -597,8 +602,10 @@ export class AppsOverlay extends Component {
         return this.moveApp(drag.id, column.key, index);
     }
 
-    onColumnDragOver(column) {
-        if (this.drag?.type === "app") {
+    onColumnDragOver(column, ev) {
+        if (this.drag?.type === "category") {
+            this._categoryDragOver(column, ev.currentTarget, ev);
+        } else if (this.drag?.type === "app") {
             const key = `col_${column.key}`;
             if (this.state.dropTarget?.key !== key) {
                 this.state.dropTarget = { key, mode: "end" };
@@ -615,7 +622,11 @@ export class AppsOverlay extends Component {
 
     onColumnDrop(column) {
         const drag = this.drag;
+        const mode = this.state.dropTarget?.mode;
         this.onDragEnd();
+        if (drag?.type === "category") {
+            return this.moveCategory(drag.id, column.key, mode);
+        }
         if (drag?.type === "app") {
             return this.moveApp(drag.id, column.key, Infinity);
         }
@@ -647,7 +658,7 @@ export class AppsOverlay extends Component {
         }
         target.ids.splice(Math.max(0, Math.min(index, target.ids.length)), 0, appId);
         const positions = Object.fromEntries(board.flatMap((col) => col.ids).map((id, i) => [id, i]));
-        const category = naturalCategoryOf(app).key === categoryKey ? false : categoryKey;
+        const category = naturalCategoryKey(app, this.state.store) === categoryKey ? false : categoryKey;
 
         const previous = this.state.categories;
         const categories = { ...previous };
@@ -670,43 +681,6 @@ export class AppsOverlay extends Component {
         }
     }
 
-    /** Alt + arrows on a focused card: left/right between columns, up/down within one */
-    async _moveCardWithKeyboard(ev) {
-        const card = ev.target.closest("[data-nx-card]");
-        if (!card) {
-            return false;
-        }
-        ev.preventDefault();
-        ev.stopPropagation();
-        const appId = Number(card.dataset.nxCard);
-        const columns = this.columns;
-        const colIndex = columns.findIndex((col) => col.apps.some((a) => a.id === appId));
-        const column = columns[colIndex];
-        const position = column.apps.findIndex((a) => a.id === appId);
-        const [colStep, posStep] = CARD_MOVES[ev.key];
-        let target = column;
-        let index = position + posStep + (posStep > 0 ? 1 : 0); // past itself when moving down
-        if (colStep) {
-            target = columns[colIndex + colStep];
-            index = Math.min(position, target ? target.apps.length : 0);
-        }
-        if (!target || index < 0 || (!colStep && position + posStep >= column.apps.length)) {
-            return true;
-        }
-        this.focusCardAfterRender = appId;
-        await this.moveApp(appId, target.key, index);
-        const app = this.appsById[appId];
-        this.state.liveMessage = colStep
-            ? _t("%(app)s moved to %(category)s", { app: app.name, category: target.label })
-            : _t("%(app)s moved to position %(position)s in %(category)s", {
-                  app: app.name,
-                  position: position + posStep + 1,
-                  category: target.label,
-              });
-        this.focusCardAfterRender = appId; // the message renders once more
-        return true;
-    }
-
     // = Keyboard: focus trap, "/" and "h", arrow keys in tile grids
     // ------------------------------------------------------------------------
 
@@ -714,18 +688,16 @@ export class AppsOverlay extends Component {
         const editable = ev.target.closest("input, textarea, select, [contenteditable]");
         if (ev.key === "Tab") {
             this._trapFocus(ev);
-        } else if (!editable && ev.key === "/" && !this.state.openFolderId) {
+        } else if (!editable && ev.key === "/") {
             ev.preventDefault();
             this.rootRef.el.querySelector(".nexidoo-search-input")?.focus();
-        } else if (!editable && ev.altKey && CARD_MOVES[ev.key] && this.isKanban) {
-            this._moveCardWithKeyboard(ev);
         } else if (!editable && ev.key.startsWith("Arrow") && !ev.altKey) {
             this._moveInGrid(ev);
         }
     }
 
     _trapFocus(ev) {
-        const scope = this.state.openFolderId ? this.folderDialogRef.el : this.rootRef.el;
+        const scope = this.rootRef.el;
         if (!scope) {
             return;
         }

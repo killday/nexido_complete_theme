@@ -4,7 +4,8 @@
 // by the theme service. "accent" (Classic) keeps the accent-derived values
 // from tokens.scss; the five fixed designs below replace the chrome tokens:
 //
-//   --nx-navbar-bg / -fg / -border    main navbar (hover/active derive from fg)
+//   --nx-navbar-bg / -fg / -border    main navbar (hover/active derive from fg);
+//                                     fg is separate from the drawer ink
 //   --nx-tabstrip-bg / -border        app tabs strip; the active tab is navbar-bg
 //   --nx-tab-indicator                line on top of the active tab
 //   --nx-drawer-bg / -solid / -fg     sidebar menu and Classic overlay surface
@@ -13,39 +14,48 @@
 // Views keep the light/dark webclient look; there the theme accent still
 // colours buttons, links and checkboxes.
 
-@mixin nx-design($navbar, $ink, $border, $strip, $strip-border, $indicator, $drawer) {
+@mixin nx-design($navbar, $navbar-ink, $border, $strip, $strip-border, $indicator, $drawer, $drawer-ink) {
     --nx-navbar-bg: #{$navbar};
-    --nx-navbar-fg: #{$ink};
+    --nx-navbar-fg: #{$navbar-ink};
     --nx-navbar-border: #{$border};
     --nx-tabstrip-bg: #{$strip};
     --nx-tabstrip-border: #{$strip-border};
     --nx-tab-indicator: #{$indicator};
     --nx-drawer-bg: #{$drawer};
     --nx-drawer-solid: #{$drawer};
-    --nx-drawer-fg: #{$ink};
+    --nx-drawer-fg: #{$drawer-ink};
 }
 
+// The navbar is always a stronger colour than the page and the apps overlay
+// below it, so the bar reads as its own band. The tab strip is a deeper shade
+// of the bar, since tab labels use the navbar ink.
+
 :root[data-nx-design="night"] {
-    @include nx-design(#111A36, #F8FAFC, rgba(255, 255, 255, .08),
-        #0A1024, rgba(255, 255, 255, .14), #67E8F9, #0A1024);
+    @include nx-design(#1E3A8A, #F8FAFC, rgba(255, 255, 255, .12),
+        #111A36, rgba(255, 255, 255, .14), #67E8F9,
+        #0A1024, #F8FAFC);
 }
 
 :root[data-nx-design="paper"] {
-    @include nx-design(#FFFFFF, #0A1024, #E2E8F0,
-        #F1F5F9, #E2E8F0, #1D4ED8, #FFFFFF);
+    @include nx-design(#1D4ED8, #FFFFFF, #1E40AF,
+        #1E3A8A, rgba(255, 255, 255, .18), #93C5FD,
+        #FFFFFF, #0A1024);
 }
 
 :root[data-nx-design="harbour"] {
-    @include nx-design(#1A2C6B, #F1F5FF, rgba(255, 255, 255, .10),
-        #132157, rgba(255, 255, 255, .16), #67E8F9, #132157);
+    @include nx-design(#1D4ED8, #FFFFFF, rgba(255, 255, 255, .14),
+        #0B1640, rgba(255, 255, 255, .16), #67E8F9,
+        #132157, #F1F5FF);
 }
 
 :root[data-nx-design="mist"] {
-    @include nx-design(#FFFFFF, #0F1B3D, #D9E2EF,
-        #EEF2F7, #D9E2EF, #0E7490, #EEF2F7);
+    @include nx-design(#0E7490, #FFFFFF, #0B5E75,
+        #0B4F63, rgba(255, 255, 255, .18), #A5F3FC,
+        #EEF2F7, #0F1B3D);
 }
 
 :root[data-nx-design="signal"] {
-    @include nx-design(#000000, #FFFFFF, #67E8F9,
-        #111318, #67E8F9, #67E8F9, #000000);
+    @include nx-design(#1F2937, #FFFFFF, #67E8F9,
+        #000000, #67E8F9, #67E8F9,
+        #000000, #FFFFFF);
 }

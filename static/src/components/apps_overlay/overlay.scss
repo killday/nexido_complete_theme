@@ -379,6 +379,44 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         margin-top: var(--nx-s5);
     }
 
+    // Recent: one full-width row of compact tiles (it wraps on narrow screens)
+    .nx-panel {
+        padding: var(--nx-s3) var(--nx-s4) var(--nx-s4);
+        border-radius: var(--nx-r-card);
+        background: var(--nx-raised);
+        @include nx-border;
+    }
+
+    .nx-recent .nx-grid--recent {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+
+        .nexidoo-app-menu-item__link {
+            gap: var(--nx-s1);
+            min-height: 0;
+            padding: var(--nx-s2) var(--nx-s1);
+        }
+
+        .nexidoo-app-menu-item__icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+        }
+
+        .nexidoo-app-menu-item__name {
+            max-width: 100%;
+            overflow: hidden;
+            font-size: 13px;
+            line-height: 18px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .nexidoo-app-menu-item__caption {
+            font-size: 11px;
+            line-height: 14px;
+        }
+    }
+
     .nx-section__head {
         display: flex;
         align-items: center;
@@ -386,6 +424,12 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         gap: var(--nx-s3);
         margin-bottom: var(--nx-s3);
         font-size: 14px;
+    }
+
+    .nx-section__tools {
+        display: flex;
+        align-items: center;
+        gap: var(--nx-s4);
     }
 
     .nx-label {
@@ -507,6 +551,19 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         box-shadow: none;
     }
 
+    // Light plate behind the icon on dark surfaces; the glyph keeps its size
+    .nexidoo-app-menu-item__icon {
+        box-sizing: content-box;
+        padding: var(--nx-icon-pad, 0px);
+        background: var(--nx-icon-plate, transparent);
+    }
+
+    // The current app's tile has its own colour; icon plates follow the theme
+    .is-current .nexidoo-app-menu-item__icon {
+        padding: var(--nx-current-pad, var(--nx-icon-pad, 0px));
+        background: var(--nx-current-plate, var(--nx-icon-plate, transparent));
+    }
+
     .nexidoo-app-menu-item__name,
     .nexidoo-folder-name {
         font-size: 14px;
@@ -530,7 +587,7 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
     .is-current .nexidoo-app-menu-item__link {
         &, &:hover {
             background: var(--nx-current);
-            box-shadow: none;
+            box-shadow: var(--nx-current-ring, none);
             color: var(--nx-current-ink);
         }
 
@@ -551,6 +608,15 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         padding: 6px;
         border: 0;
         background: var(--nx-pill);
+    }
+
+    // Mini icons inside a folder also sit on the plate on dark surfaces
+    .nexidoo-folder-preview-icon {
+        box-sizing: border-box;
+        object-fit: contain;
+        padding: calc(var(--nx-icon-pad, 0px) / 3);
+        border-radius: 4px;
+        background: var(--nx-icon-plate, transparent);
     }
 
     .nexidoo-folder-preview-empty {
@@ -716,29 +782,28 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         line-height: 20px;
     }
 
-    // Columns side by side; the board scrolls sideways, never the page
+    // Category cards (a smaller take on the folder tile) that wrap onto rows,
+    // so the board grows downwards and the drawer scrolls vertically
+    // Masonry grid: small fixed rows, gaps filled (dense); the component sets
+    // each card's row span from its height (AppsOverlay._packBoard), so a
+    // card two or three rows tall gets short cards stacked beside it.
     .nx-board {
         display: grid;
-        grid-auto-columns: minmax(200px, 1fr);
-        grid-auto-flow: column;
+        grid-template-columns: repeat(auto-fill, minmax(#{"min(100%, 300px)"}, 1fr));
+        grid-auto-rows: 4px;
+        grid-auto-flow: row dense;
         gap: var(--nx-gap);
         align-items: start;
-        overflow-x: auto;
-        overscroll-behavior-x: contain;
-        padding-bottom: var(--nx-s2);
-        scroll-snap-type: x proximity;
     }
 
     .nx-col {
         display: flex;
         flex-direction: column;
         gap: var(--nx-s2);
-        min-height: 160px;
         padding: var(--nx-s3);
         border-radius: var(--nx-r-card);
         background: var(--nx-card);
         @include nx-border;
-        scroll-snap-align: start;
 
         &.nx-drop-end {
             background: var(--nx-hint);
@@ -758,6 +823,83 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         @include nx-label;
     }
 
+    .nx-col__title {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .nx-col__head[draggable="true"] {
+        cursor: grab;
+    }
+
+    .nx-col__grip {
+        color: var(--nx-muted);
+        opacity: .6;
+    }
+
+    // Rename and remove: icon buttons; rename shows on hover or focus
+    .nx-col__action {
+        display: inline-grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--nx-r-pill);
+        background: transparent;
+        color: var(--nx-muted);
+        cursor: pointer;
+        opacity: 0;
+
+        &:hover {
+            background: var(--nx-card-hover);
+            color: var(--nx-ink);
+        }
+
+        &:focus-visible {
+            opacity: 1;
+            outline: 3px solid var(--nx-focus);
+            outline-offset: 1px;
+        }
+    }
+
+    .nx-col:hover .nx-col__action,
+    .nx-col__action--visible {
+        opacity: 1;
+    }
+
+    @media (hover: none) {
+        .nx-col__action {
+            opacity: 1;
+        }
+    }
+
+    .nx-col__rename {
+        flex: 1;
+        min-width: 0;
+        height: 28px;
+        padding: 0 var(--nx-s2);
+        font-size: 13px;
+        letter-spacing: normal;
+        text-transform: none;
+    }
+
+    // Card drop position while rearranging
+    .nx-col.nx-drop-before {
+        box-shadow: inset 4px 0 0 var(--nx-drop);
+    }
+
+    .nx-col.nx-drop-after {
+        box-shadow: inset -4px 0 0 var(--nx-drop);
+    }
+
+    .nx-col--new {
+        justify-content: center;
+    }
+
     .nx-col__count {
         min-width: 24px;
         padding: 0 var(--nx-s2);
@@ -767,72 +909,86 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         text-align: center;
     }
 
+    // Apps inside a category: a grid of small icons, like a folder's preview
     .nx-col__body {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        gap: var(--nx-s2);
-        min-height: 64px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        gap: var(--nx-s1);
+        min-height: 80px;
     }
 
     .nx-col__empty {
         display: grid;
-        flex: 1;
+        grid-column: 1 / -1;
         place-items: center;
         margin: 0;
-        padding: var(--nx-s4);
+        padding: var(--nx-s3);
         border-radius: var(--nx-r-card);
         outline: var(--nx-bw) dashed var(--nx-ghost-bd);
         outline-offset: calc(var(--nx-bw) * -1);
         color: var(--nx-muted);
-        font-size: 14px;
+        font-size: 13px;
     }
 
-    // Cards: the app tile laid out as a row
+    // Cards: a compact app tile (small icon over a one-line name)
+    .nx-card {
+        min-width: 0;
+    }
+
     .nx-card .nexidoo-app-menu-item {
+        height: 100%;
         cursor: grab;
     }
 
     .nx-card .nexidoo-app-menu-item__link {
-        flex-direction: row;
-        align-items: center;
-        gap: var(--nx-s3);
+        gap: var(--nx-s1);
         min-height: 0;
-        padding: var(--nx-s2) var(--nx-s3);
-        background: var(--nx-raised);
-        text-align: left;
+        padding: var(--nx-s2) var(--nx-s1);
+        border-radius: 10px;
+        background: transparent;
+        box-shadow: none;
 
         &:hover {
             background: var(--nx-card-hover);
+            box-shadow: none;
         }
     }
 
-    .nx-card .nexidoo-app-item-wrapper {
-        flex: 0 0 auto;
+    .nx-card .is-current .nexidoo-app-menu-item__link {
+        &, &:hover {
+            background: var(--nx-current);
+            box-shadow: var(--nx-current-ring, none);
+        }
     }
 
     .nx-card .nexidoo-app-menu-item__icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
+        width: 44px;
+        height: 44px;
+        padding: calc(var(--nx-icon-pad, 0px) * .8);
+        border-radius: 11px;
     }
 
     .nx-card .nexidoo-app-menu-item__name {
-        flex: 1;
-        min-width: 0;
-        text-align: left;
+        max-width: 100%;
         overflow: hidden;
+        font-size: 12px;
+        line-height: 16px;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    // Drop above or below a card
+    .nx-card .nexidoo-app-menu-item__caption {
+        font-size: 11px;
+        line-height: 14px;
+    }
+
+    // Drop to the left or right of a card
     .nx-card .nx-drop-before .nexidoo-app-menu-item__link {
-        box-shadow: inset 0 3px 0 var(--nx-drop);
+        box-shadow: inset 3px 0 0 var(--nx-drop);
     }
 
     .nx-card .nx-drop-after .nexidoo-app-menu-item__link {
-        box-shadow: inset 0 -3px 0 var(--nx-drop);
+        box-shadow: inset -3px 0 0 var(--nx-drop);
     }
 }
 

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Nexidoo Complete Theme',
-    'version': '18.0.1.6.0',
+    'version': '18.0.1.6.3',
     'category': 'Themes/Backend',
     'summary': 'Apps menu and per-user color theming',
     'description': """
@@ -64,9 +64,6 @@ This minimal version ensures compatibility and prevents modal/view issues.
             'nexidoo_complete_theme/static/src/components/apps_menu_item/apps_menu_item.js',
             'nexidoo_complete_theme/static/src/components/apps_menu_item/apps_menu_item.scss',
             'nexidoo_complete_theme/static/src/components/apps_menu_item/apps_menu_item.xml',
-            'nexidoo_complete_theme/static/src/components/app_folder/app_folder.js',
-            'nexidoo_complete_theme/static/src/components/app_folder/app_folder.scss',
-            'nexidoo_complete_theme/static/src/components/app_folder/app_folder.xml',
             'nexidoo_complete_theme/static/src/components/searchbar/searchbar.js',
             'nexidoo_complete_theme/static/src/components/searchbar/searchbar.scss',
             'nexidoo_complete_theme/static/src/components/searchbar/searchbar.xml',

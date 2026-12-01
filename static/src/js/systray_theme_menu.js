@@ -15,9 +15,9 @@ const THEME_FIELDS = ["id", "name", "theme_main_color", "theme_active", "is_cust
 
 // Swatch colours for the fixed designs: [bar surface, accent] (design_tokens.scss)
 const DESIGN_SWATCHES = {
-    night: ["#111A36", "#67E8F9"],
+    night: ["#0A1024", "#1E3A8A"],
     paper: ["#FFFFFF", "#1D4ED8"],
-    harbour: ["#1A2C6B", "#67E8F9"],
+    harbour: ["#132157", "#1D4ED8"],
     mist: ["#EEF2F7", "#0E7490"],
     signal: ["#000000", "#67E8F9"],
 };

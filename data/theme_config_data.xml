@@ -5,7 +5,7 @@
         <record id="nexidoo_theme_01" model="nexidoo.theme.config">
             <field name="name">Nexidoo Default</field>
             <field name="theme_main_color">#2b4cf2</field>
-            <field name="theme_active">True</field>
+            <field name="theme_active">False</field>
             <field name="is_custom">False</field>
             <field name="base_theme_colors">{"theme_main_color": "#2b4cf2"}</field>
             <field name="menu_type">drawer</field>
@@ -77,7 +77,7 @@
             <field name="name">Harbour</field>
             <field name="design">harbour</field>
             <field name="theme_main_color">#1d4ed8</field>
-            <field name="theme_active">False</field>
+            <field name="theme_active">True</field>
             <field name="is_custom">False</field>
             <field name="base_theme_colors">{"theme_main_color": "#1d4ed8"}</field>
             <field name="menu_type">drawer</field>

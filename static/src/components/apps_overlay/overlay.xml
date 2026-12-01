@@ -3,14 +3,13 @@
     <t t-name="nexidoo_complete_theme.AppsOverlay">
         <div t-ref="root"
              class="nexidoo-app-menu-container nexidoo-drawer-mode nx-overlay"
-             t-att-class="{ 'is-editing': state.editing }"
              t-att-data-theme="theme"
              role="dialog" aria-modal="true" aria-labelledby="nexidoo_drawer_title"
              t-on-keydown="onKeydown">
             <div class="nx-glow" aria-hidden="true"/>
 
             <div class="nexidoo-drawer-inner">
-                <!-- Header: back, title + breadcrumb, edit, close -->
+                <!-- Header: back, title + breadcrumb, close -->
                 <header class="nexidoo-drawer-header">
                     <button type="button" class="nx-btn nx-btn--primary nx-back" t-on-click="close">
                         <i class="oi oi-arrow-left" aria-hidden="true"/>
@@ -26,13 +25,6 @@
                         </nav>
                     </div>
                     <div class="nexidoo-drawer-actions">
-                        <button type="button" class="nx-btn nx-btn--ghost"
-                                t-att-aria-pressed="state.editing ? 'true' : 'false'"
-                                t-on-click="toggleEditing">
-                            <i t-attf-class="fa {{ state.editing ? 'fa-check' : 'fa-th-large' }}" aria-hidden="true"/>
-                            <t t-if="state.editing">Done</t>
-                            <t t-else="">Edit / Organise</t>
-                        </button>
                         <button type="button" class="nx-icon-btn" title="Close (Esc)" aria-label="Close apps"
                                 t-on-click="close">
                             <i class="oi oi-close" aria-hidden="true"/>
@@ -40,22 +32,15 @@
                     </div>
                 </header>
 
-                <div t-if="state.editing" class="nx-hint" role="status" id="nx_edit_hint">
-                    <i class="fa fa-arrows" aria-hidden="true"/>
-                    <span>Drag to reorder or drop onto each other to create folder</span>
-                    <button type="button" class="nx-link" t-on-click="toggleEditing">Done</button>
-                </div>
-
                 <!-- Search with counts and keyboard hints -->
                 <AppsMenuSearchBar
                     apps="apps"
                     allApps="apps"
                     onSearch.bind="onSearch"
-                    extraCount="state.query ? matchedFolders.length : 0"
                 >
                     <t t-set-slot="meta">
                         <p class="nx-meta">
-                            <span><t t-esc="apps.length"/> apps • <t t-esc="folders.length"/> folders</span>
+                            <span><t t-esc="apps.length"/> apps</span>
                             <span class="nx-meta__keys" aria-hidden="true">
                                 <span><kbd>/</kbd> focus</span>
                                 <span><kbd>Esc</kbd> close</span>
@@ -65,8 +50,9 @@
                     </t>
                 </AppsMenuSearchBar>
 
-                <!-- Recent -->
-                <section t-if="!state.query and recentItems.length" class="nx-section" aria-labelledby="nx_recent_title">
+                <!-- Recent: one full-width row of compact tiles -->
+                <section t-if="!state.query and recentItems.length" class="nx-section nx-panel nx-recent"
+                         aria-labelledby="nx_recent_title">
                     <div class="nx-section__head">
                         <h3 id="nx_recent_title" class="nx-label">
                             <i class="fa fa-clock-o" aria-hidden="true"/> Recent
@@ -74,7 +60,7 @@
                         </h3>
                         <button type="button" class="nx-link" t-on-click="onClearRecents">Clear</button>
                     </div>
-                    <div class="nx-grid" data-nx-grid="">
+                    <div class="nx-grid nx-grid--recent" data-nx-grid="">
                         <t t-foreach="recentItems" t-as="recent" t-key="'recent_' + recent.app.id">
                             <AppMenuItem
                                 app="recent.app"
@@ -89,55 +75,17 @@
                     </div>
                 </section>
 
-                <!-- Folders -->
-                <section t-if="!state.query or matchedFolders.length" class="nx-section" aria-labelledby="nx_folders_title">
-                    <div class="nx-section__head">
-                        <h3 id="nx_folders_title" class="nx-label">
-                            <i class="fa fa-folder-o" aria-hidden="true"/> Folders
-                            <span class="nx-label__count">(<t t-esc="matchedFolders.length"/>)</span>
-                        </h3>
-                    </div>
-                    <div class="nx-grid" data-nx-grid="">
-                        <t t-foreach="matchedFolders" t-as="folder" t-key="'folder_' + folder.id">
-                            <div t-attf-class="nexidoo-folder-drop-zone {{ dropClass('folder_' + folder.id) }}"
-                                 t-on-dragover.prevent.stop="() => this.onFolderDragOver(folder)"
-                                 t-on-dragleave="() => this.onFolderDragLeave(folder)"
-                                 t-on-drop.prevent.stop="() => this.onFolderDrop(folder)">
-                                <AppFolder
-                                    folder="folder"
-                                    apps="apps"
-                                    draggable="state.editing"
-                                    onClick.bind="openFolderDialog"
-                                    onDragStart.bind="onFolderDragStart"
-                                    onDragEnd.bind="onDragEnd"
-                                />
-                            </div>
-                        </t>
-                        <t t-if="!state.query">
-                            <form t-if="state.creatingFolder" class="nx-new-folder nx-new-folder--form"
-                                  t-on-submit.prevent="confirmNewFolder">
-                                <label class="visually-hidden" for="nx_new_folder_name">Folder name</label>
-                                <input id="nx_new_folder_name" class="nx-input" type="text"
-                                       placeholder="Folder name" autocomplete="off" maxlength="40"
-                                       t-model="state.newFolderName"
-                                       t-on-blur="confirmNewFolder"
-                                       t-ref="autofocus"/>
-                            </form>
-                            <button t-else="" type="button" class="nx-new-folder" data-nx-tile=""
-                                    t-on-click="startNewFolder">
-                                <span class="nx-new-folder__icon" aria-hidden="true"><i class="fa fa-plus"/></span>
-                                <span>New folder</span>
-                            </button>
-                        </t>
-                    </div>
-                </section>
-
-                <!-- All apps: grouped tiles (list) or a column per category (kanban) -->
+                <!-- All apps: grouped tiles (list) or a card per category (kanban) -->
                 <section t-if="!state.query" class="nx-section" aria-labelledby="nx_all_title">
                     <div class="nx-section__head">
                         <h3 id="nx_all_title" class="nx-label">
                             <i class="oi oi-apps" aria-hidden="true"/> All apps
                         </h3>
+                        <div class="nx-section__tools">
+                        <button t-if="isKanban and !state.creatingCategory" type="button" class="nx-link"
+                                t-on-click="startNewCategory">
+                            <i class="fa fa-plus" aria-hidden="true"/> New category
+                        </button>
                         <div class="nx-segmented" role="group" aria-label="All apps view">
                             <button type="button" class="nx-segmented__btn"
                                     t-att-aria-pressed="isKanban ? 'false' : 'true'"
@@ -150,23 +98,58 @@
                                 <i class="fa fa-columns" aria-hidden="true"/> Kanban
                             </button>
                         </div>
+                        </div>
                     </div>
 
                     <t t-if="isKanban">
                         <p class="nx-board-hint" id="nx_board_hint">
                             Drag apps to reorder them or move them to another category.
-                            With the keyboard: <kbd>Alt</kbd> + arrow keys.
+                            Drag a card by its title to rearrange the cards (they pack into a grid); use the pencil to rename one.
                         </p>
-                        <div class="nx-board">
+                        <div class="nx-board" t-ref="board">
+                            <form t-if="state.creatingCategory" class="nx-col nx-col--new"
+                                  t-on-submit.prevent="confirmNewCategory">
+                                <label class="nx-col__head" for="nx_new_category_name">New category</label>
+                                <input id="nx_new_category_name" class="nx-input" type="text"
+                                       placeholder="Category name" autocomplete="off" maxlength="40"
+                                       t-model="state.newCategoryName"
+                                       t-on-keydown="onNewCategoryKeydown"
+                                       t-on-blur="confirmNewCategory"
+                                       t-ref="categoryName"/>
+                            </form>
                             <section t-foreach="columns" t-as="column" t-key="'col_' + column.key"
-                                     t-attf-class="nx-col {{ state.dropTarget?.key === 'col_' + column.key ? 'nx-drop-end' : '' }}"
+                                     t-attf-class="nx-col {{ dropClass('col_' + column.key) }}"
                                      t-att-aria-label="column.label"
-                                     t-on-dragover.prevent="() => this.onColumnDragOver(column)"
+                                     t-on-dragover.prevent="(ev) => this.onColumnDragOver(column, ev)"
                                      t-on-dragleave="(ev) => this.onColumnDragLeave(column, ev)"
                                      t-on-drop.prevent="() => this.onColumnDrop(column)">
-                                <h4 class="nx-col__head">
-                                    <span t-esc="column.label"/>
+                                <h4 class="nx-col__head"
+                                    t-att-draggable="column.key !== 'other' and state.renamingKey !== column.key ? 'true' : 'false'"
+                                    t-att-title="column.key !== 'other' ? 'Drag to move this card' : false"
+                                    t-on-dragstart="(ev) => this.onCategoryDragStart(column, ev)"
+                                    t-on-dragend="onDragEnd">
+                                    <i t-if="column.key !== 'other'" class="fa fa-ellipsis-v nx-col__grip" aria-hidden="true"/>
+                                    <input t-if="state.renamingKey === column.key" class="nx-input nx-col__rename"
+                                           type="text" maxlength="40" aria-label="Category name"
+                                           t-model="state.renameValue"
+                                           t-on-keydown="onRenameKeydown"
+                                           t-on-blur="confirmRename"
+                                           t-ref="renameInput"/>
+                                    <span t-else="" class="nx-col__title" t-esc="column.label"
+                                          t-on-dblclick="() => this.startRename(column)"/>
+                                    <button t-if="state.renamingKey !== column.key" type="button"
+                                            class="nx-col__action" title="Rename category"
+                                            t-attf-aria-label="Rename category {{ column.label }}"
+                                            t-on-click="() => this.startRename(column)">
+                                        <i class="fa fa-pencil" aria-hidden="true"/>
+                                    </button>
                                     <span class="nx-col__count" t-esc="column.apps.length"/>
+                                    <button t-if="column.custom and !column.apps.length" type="button"
+                                            class="nx-col__action nx-col__action--visible" title="Remove category"
+                                            t-attf-aria-label="Remove category {{ column.label }}"
+                                            t-on-click="() => this.removeCategory(column)">
+                                        <i class="oi oi-close" aria-hidden="true"/>
+                                    </button>
                                 </h4>
                                 <p t-if="column.collapsed and column.apps.length" class="nx-group__collapsed">
                                     Collapsed for your role.
@@ -197,12 +180,10 @@
                                 </div>
                             </section>
                         </div>
-                        <p class="visually-hidden" role="status" aria-live="polite" t-esc="state.liveMessage"/>
                     </t>
 
                     <t t-else="">
-                        <div t-foreach="groups" t-as="group" t-key="group.key" class="nx-group"
-                             t-att-aria-describedby="state.editing ? 'nx_edit_hint' : false">
+                        <div t-foreach="groups" t-as="group" t-key="group.key" class="nx-group">
                             <h4 class="nx-group__label">
                                 <t t-esc="group.label"/>
                                 <span class="nx-label__count"><t t-esc="group.apps.length"/></span>
@@ -220,14 +201,9 @@
                                         currentApp="currentApp"
                                         href="getHref(app)"
                                         caption="isCurrent(app) ? 'Current' : undefined"
-                                        extraClass="(isCurrent(app) ? 'is-current ' : '') + dropClass('app_' + app.id)"
-                                        draggable="state.editing"
+                                        extraClass="isCurrent(app) ? 'is-current' : ''"
+                                        draggable="false"
                                         onClick.bind="onSelectApp"
-                                        onDragStart.bind="onAppDragStart"
-                                        onDragEnd.bind="onDragEnd"
-                                        onDragOver.bind="onAppDragOver"
-                                        onDragLeave.bind="onAppDragLeave"
-                                        onDrop.bind="onAppDrop"
                                     />
                                 </t>
                             </div>
@@ -260,61 +236,6 @@
                         <span>· change it from the brush menu in the top bar</span>
                     </p>
                 </footer>
-            </div>
-
-            <!-- Folder dialog -->
-            <div t-if="openFolder" class="nexidoo-folder-modal">
-                <div class="nexidoo-folder-modal-backdrop" t-on-click="closeFolder"/>
-                <div t-ref="folderDialog" class="nexidoo-folder-modal-content" role="dialog" aria-modal="true"
-                     t-att-aria-label="openFolder.name">
-                    <div class="nexidoo-folder-modal-header">
-                        <input t-if="state.editing" class="nx-input nx-folder-name-input" type="text"
-                               aria-label="Folder name" maxlength="40"
-                               t-att-value="openFolder.name" t-on-change="renameFolder"/>
-                        <h2 t-else="" t-esc="openFolder.name"/>
-                        <button t-if="state.editing" type="button" class="nx-btn nx-btn--ghost nx-btn--sm"
-                                t-on-click="deleteFolder">
-                            <i class="fa fa-trash-o" aria-hidden="true"/> Delete
-                        </button>
-                        <button type="button" class="nx-icon-btn" title="Close" aria-label="Close folder"
-                                t-on-click="closeFolder">
-                            <i class="oi oi-close" aria-hidden="true"/>
-                        </button>
-                    </div>
-                    <div class="nexidoo-folder-modal-body">
-                        <div class="nx-grid nx-grid--folder" data-nx-grid="">
-                            <t t-foreach="openFolder.app_ids" t-as="appId" t-key="appId">
-                                <t t-set="folderApp" t-value="appsById[appId]"/>
-                                <div t-if="folderApp"
-                                     t-attf-class="nexidoo-folder-app-wrapper {{ dropClass('fapp_' + appId) }}"
-                                     t-att-draggable="state.editing ? 'true' : 'false'"
-                                     t-on-dragstart="() => this.onFolderAppDragStart(appId)"
-                                     t-on-dragend="onDragEnd"
-                                     t-on-dragover.prevent="() => this.onFolderAppDragOver(appId)"
-                                     t-on-drop.prevent="() => this.onFolderAppDrop(appId)">
-                                    <button t-if="state.editing" type="button" class="nexidoo-folder-app-remove"
-                                            t-attf-aria-label="Remove {{ folderApp.name }} from folder"
-                                            title="Remove from folder"
-                                            t-on-click.stop="() => this.removeFromFolder(appId)">
-                                        <i class="oi oi-close" aria-hidden="true"/>
-                                    </button>
-                                    <AppMenuItem
-                                        app="folderApp"
-                                        currentApp="currentApp"
-                                        href="getHref(folderApp)"
-                                        extraClass="isCurrent(folderApp) ? 'is-current' : ''"
-                                        draggable="false"
-                                        onClick.bind="onSelectFolderApp"
-                                    />
-                                </div>
-                            </t>
-                        </div>
-                        <p t-if="!openFolder.app_ids.length" class="nexidoo-folder-empty">
-                            <t t-if="state.editing">Close this folder, then drag apps onto it.</t>
-                            <t t-else="">Empty. Turn on Edit / Organise, then drag apps onto this folder.</t>
-                        </p>
-                    </div>
-                </div>
             </div>
         </div>
     </t>

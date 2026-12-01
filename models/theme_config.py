@@ -26,6 +26,9 @@ DESIGNS = [
 LIGHT_SURFACE = '#f5f6f8'
 DARK_SURFACE = '#272b33'
 INK_DARK_TEXT = '#15181e'
+# White text on the apps drawer and sidebar (a deepened accent) stays at least
+# this readable, also for light accents such as green or orange
+DRAWER_TEXT_CONTRAST = 5.0
 
 
 def _rgb(color):
@@ -65,6 +68,19 @@ def _readable_on(color, surface, toward):
     return toward
 
 
+def _toward(color, target, t):
+    return _hex([c + (d - c) * t for c, d in zip(_rgb(color), _rgb(target))])
+
+
+def _drawer_color(accent, ratio=DRAWER_TEXT_CONTRAST):
+    """The accent, darkened only as far as needed for white text to reach `ratio`"""
+    for step in range(21):
+        mixed = _toward(accent, '#000000', step / 20)
+        if contrast('#ffffff', mixed) >= ratio:
+            return mixed
+    return '#000000'
+
+
 def accent_tokens(accent):
     """Colors derived from a theme accent, all at least 4.5:1 where text is involved"""
     accent = _hex(_rgb(accent or DEFAULT_ACCENT))
@@ -78,9 +94,12 @@ def accent_tokens(accent):
     # color, so text stays at least as readable as on the accent itself
     away = '#000000' if on_accent == '#ffffff' else '#ffffff'
     deep = _hex([c + (d - c) * 0.22 for c, d in zip(_rgb(accent), _rgb(away))])
+    drawer = _drawer_color(accent)
     return {
         'accent': accent,
         'accent_deep': deep,
+        'drawer': drawer,
+        'drawer_deep': _toward(drawer, '#000000', 0.18),
         'on_accent': on_accent,
         'ink': _readable_on(accent, LIGHT_SURFACE, '#000000'),
         'ink_dark': _readable_on(accent, DARK_SURFACE, '#ffffff'),
@@ -92,10 +111,11 @@ def css_variables(accent):
     tokens = accent_tokens(accent)
     variables = {}
     for key, var in (('accent', '--nx-accent'), ('accent_deep', '--nx-accent-deep'),
+                     ('drawer', '--nx-drawer'), ('drawer_deep', '--nx-drawer-deep'),
                      ('on_accent', '--nx-on-accent'),
                      ('ink', '--nx-ink'), ('ink_dark', '--nx-ink-dark')):
         variables[var] = tokens[key]
-        if key not in ('on_accent', 'accent_deep'):
+        if key not in ('on_accent', 'accent_deep', 'drawer', 'drawer_deep'):
             variables[var + '-rgb'] = ', '.join(str(c) for c in _rgb(tokens[key]))
     return variables
 

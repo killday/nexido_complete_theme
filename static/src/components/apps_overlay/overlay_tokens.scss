@@ -17,46 +17,112 @@
 //   --nx-glow                    one decorative glow per layout (or none)
 //   --nx-focus                   focus ring colour (3px)
 //   --nx-bw                      border weight (thicker in Signal)
+//   --nx-icon-plate / -pad       light plate behind app icons on dark surfaces
+//                                (the icons are drawn for a white background)
 //
 // These names are scoped to the overlay; outside it --nx-accent, --nx-ink and
 // --nx-surface keep their meaning from tokens.scss.
 
 $-themed: ".nx-overlay";
 
-// Classic: the accent as the surface, like the navbar. Built from the drawer
-// tokens, which tokens.scss resolves on :root (text on them stays >= 4.5:1),
-// so nothing here refers back to a name this block redefines.
+// Classic (Nexidoo Default and the other accent themes): the drawer keeps the
+// theme colour. Its surface is the accent deepened on the server just enough
+// for white text (>= 5:1, --nx-drawer), panels are a darker well of it, and
+// app tiles, folders, kanban cards, the search field and dialogs are white
+// "light context" cards: Odoo's multicoloured app icons are drawn for white,
+// and dark labels on white read best. The current app is a white tile with
+// an accent ring.
+// The dark webclient scheme keeps the muted accent surface with light text and
+// puts a light plate behind the icons instead.
+//
+// --nx-brand (the theme accent), --nx-link (the accent as readable text on
+// light surfaces) and the --nx-drawer* tokens come from :root; --nx-accent and
+// --nx-ink are redefined below.
+$-dark: $o-webclient-color-scheme == dark;
+
 #{$-themed},
 #{$-themed}[data-theme="accent"] {
-    color-scheme: normal;
+    color-scheme: #{if($-dark, dark, light)};
     --nx-surface: var(--nx-drawer-solid);
-    --nx-raised: color-mix(in srgb, var(--nx-drawer-fg) 8%, var(--nx-drawer-solid));
+    --nx-raised: color-mix(in srgb, var(--nx-drawer-solid) 86%, #000);
     --nx-ink: var(--nx-drawer-fg);
-    --nx-muted: color-mix(in srgb, var(--nx-drawer-fg) 84%, var(--nx-drawer-solid));
+    --nx-muted: color-mix(in srgb, var(--nx-drawer-fg) 88%, var(--nx-drawer-solid));
     --nx-accent: var(--nx-drawer-fg);
     --nx-accent2: var(--nx-drawer-fg);
-    --nx-card: color-mix(in srgb, var(--nx-drawer-fg) 9%, transparent);
-    --nx-card-hover: color-mix(in srgb, var(--nx-drawer-fg) 16%, transparent);
-    --nx-cardBd: color-mix(in srgb, var(--nx-drawer-fg) 22%, transparent);
-    --nx-input: color-mix(in srgb, var(--nx-drawer-fg) 10%, var(--nx-drawer-solid));
+    --nx-card: #{if($-dark, 'color-mix(in srgb, var(--nx-drawer-fg) 9%, transparent)', '#FFFFFF')};
+    --nx-card-hover: #{if($-dark, 'color-mix(in srgb, var(--nx-drawer-fg) 16%, transparent)', 'color-mix(in srgb, var(--nx-brand) 7%, #FFFFFF)')};
+    --nx-cardBd: #{if($-dark, 'color-mix(in srgb, var(--nx-drawer-fg) 22%, transparent)', 'transparent')};
+    --nx-input: #{if($-dark, 'color-mix(in srgb, var(--nx-drawer-fg) 10%, var(--nx-drawer-solid))', '#FFFFFF')};
     --nx-btn: var(--nx-drawer-fg);
-    --nx-btn-ink: var(--nx-drawer-solid);
+    --nx-btn-ink: #{if($-dark, 'var(--nx-drawer-solid)', 'var(--nx-link)')};
     --nx-btn-bd: transparent;
-    --nx-ghost-bd: color-mix(in srgb, var(--nx-drawer-fg) 35%, transparent);
-    --nx-glow: radial-gradient(600px 300px at 85% 0%, color-mix(in srgb, var(--nx-drawer-fg) 12%, transparent), transparent 70%);
+    --nx-ghost-bd: color-mix(in srgb, var(--nx-drawer-fg) 45%, transparent);
+    --nx-glow: radial-gradient(600px 300px at 85% 0%, color-mix(in srgb, var(--nx-drawer-fg) 14%, transparent), transparent 70%);
     --nx-headline: linear-gradient(90deg, var(--nx-drawer-fg), var(--nx-drawer-fg));
-    --nx-pill: color-mix(in srgb, var(--nx-drawer-fg) 14%, transparent);
+    --nx-pill: color-mix(in srgb, var(--nx-drawer-fg) 16%, transparent);
     --nx-pill-ink: var(--nx-drawer-fg);
     --nx-current: var(--nx-drawer-fg);
-    --nx-current-ink: var(--nx-drawer-solid);
-    --nx-current-muted: color-mix(in srgb, var(--nx-drawer-solid) 70%, var(--nx-drawer-fg));
-    --nx-hint: color-mix(in srgb, var(--nx-drawer-fg) 10%, transparent);
+    --nx-current-ink: #{if($-dark, 'var(--nx-drawer-solid)', '#0F172A')};
+    --nx-current-muted: color-mix(in srgb, var(--nx-current-ink) 75%, var(--nx-current));
+    --nx-current-ring: #{if($-dark, 'none', 'inset 0 0 0 3px var(--nx-link)')};
+    --nx-hint: color-mix(in srgb, var(--nx-drawer-fg) 14%, transparent);
     --nx-drop: var(--nx-drawer-fg);
     --nx-scrim: rgba(0, 0, 0, .55);
     --nx-shadow: 0 24px 56px rgba(0, 0, 0, .35);
-    --nx-focus: var(--nx-drawer-fg);
+    --nx-focus: #{if($-dark, 'var(--nx-drawer-fg)', '#FFFFFF')};
     --nx-bw: 1px;
     --nx-link-deco: none;
+    --nx-icon-plate: #{if($-dark, '#E6EBF2', 'transparent')};
+    --nx-icon-pad: #{if($-dark, 5px, 0px)};
+}
+
+@if not $-dark {
+    // Light context: everything inside a white card reads as on a light page
+    #{$-themed}[data-theme="accent"] {
+        .nexidoo-app-menu-item__link,
+        .nexidoo-app-folder,
+        .nx-new-folder,
+        .nx-col,
+        .nx-segmented,
+        .nexidoo-search-wrapper,
+        .nx-input,
+        .nexidoo-folder-modal-content {
+            --nx-ink: #0F172A;
+            --nx-muted: #475569;
+            --nx-accent: var(--nx-link);
+            --nx-pill: color-mix(in srgb, var(--nx-brand) 12%, #FFFFFF);
+            --nx-pill-ink: var(--nx-link);
+            --nx-raised: #F8FAFC;
+            --nx-hint: color-mix(in srgb, var(--nx-brand) 8%, #FFFFFF);
+            --nx-drop: var(--nx-link);
+            --nx-ghost-bd: #CBD5E1;
+            --nx-cardBd: color-mix(in srgb, var(--nx-brand) 16%, #E2E8F0);
+        }
+
+        // Focus rings inside a white surface (the card's own ring is on colour)
+        .nx-segmented,
+        .nexidoo-search-wrapper,
+        .nexidoo-folder-modal-content {
+            --nx-focus: var(--nx-link);
+        }
+
+        // Pressed view switch: the drawer colour on the white control
+        .nx-segmented {
+            --nx-current: var(--nx-drawer);
+            --nx-current-ink: #FFFFFF;
+        }
+
+        // Keyboard hints sit on the coloured surface: translucent chips
+        kbd {
+            --nx-card: color-mix(in srgb, var(--nx-drawer-fg) 18%, transparent);
+            --nx-cardBd: color-mix(in srgb, var(--nx-drawer-fg) 35%, transparent);
+        }
+
+        .nexidoo-folder-modal-content {
+            --nx-card: #F1F5F9;
+            --nx-card-hover: color-mix(in srgb, var(--nx-brand) 9%, #F1F5F9);
+        }
+    }
 }
 
 // Night: deep navy, cyan accent
@@ -90,6 +156,8 @@ $-themed: ".nx-overlay";
     --nx-focus: #FFDD57;
     --nx-bw: 1px;
     --nx-link-deco: none;
+    --nx-icon-plate: #E6EBF2;
+    --nx-icon-pad: 5px;
 }
 
 // Paper: light, for daytime
@@ -123,6 +191,8 @@ $-themed: ".nx-overlay";
     --nx-focus: #1D4ED8;
     --nx-bw: 1px;
     --nx-link-deco: none;
+    --nx-icon-plate: transparent;
+    --nx-icon-pad: 0px;
 }
 
 // Harbour: softer dark for long office days
@@ -156,6 +226,8 @@ $-themed: ".nx-overlay";
     --nx-focus: #FFDD57;
     --nx-bw: 1px;
     --nx-link-deco: none;
+    --nx-icon-plate: #E6EBF2;
+    --nx-icon-pad: 5px;
 }
 
 // Mist: calm light for kiosks and bright shops; no glow, no gradients
@@ -189,6 +261,8 @@ $-themed: ".nx-overlay";
     --nx-focus: #0E7490;
     --nx-bw: 1px;
     --nx-link-deco: none;
+    --nx-icon-plate: transparent;
+    --nx-icon-pad: 0px;
 }
 
 // Signal: maximum contrast (accessibility setting); thick borders, underlined links
@@ -222,6 +296,8 @@ $-themed: ".nx-overlay";
     --nx-focus: #67E8F9;
     --nx-bw: 2px;
     --nx-link-deco: underline;
+    --nx-icon-plate: #FFFFFF;
+    --nx-icon-pad: 5px;
 }
 
 // Type, radius and spacing from the brand book (same in every theme)
