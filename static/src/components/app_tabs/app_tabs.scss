@@ -1,15 +1,16 @@
 // App tabs: a strip of open apps above the main navbar, browser style.
 // The active tab takes the navbar's color so it reads as joined to it.
 // Colors come from the Nexidoo navbar tokens (tokens.scss), so they follow
-// the user's accent and the dark scheme.
+// the user's accent and the dark scheme, or the colour design (design_tokens.scss).
 
 .o_nx_app_tabs {
-    --nx-tabs-bg: color-mix(in srgb, var(--nx-navbar-bg) 70%, #000);
+    // Colour designs set the strip directly (design_tokens.scss)
+    --nx-tabs-bg: var(--nx-tabstrip-bg, color-mix(in srgb, var(--nx-navbar-bg) 70%, #000));
     // Inactive tabs: a lighter chip on the dark strip, clearly a tab but
     // still darker than the active one (which matches the navbar).
     --nx-tab-bg: color-mix(in srgb, var(--nx-navbar-fg) 14%, var(--nx-tabs-bg));
     --nx-tab-bg-hover: color-mix(in srgb, var(--nx-navbar-fg) 24%, var(--nx-tabs-bg));
-    --nx-tab-border: color-mix(in srgb, var(--nx-navbar-fg) 22%, transparent);
+    --nx-tab-border: var(--nx-tabstrip-border, color-mix(in srgb, var(--nx-navbar-fg) 22%, transparent));
 
     display: flex;
     align-items: flex-end;
@@ -52,6 +53,7 @@
         height: 32px;
         border-color: transparent;
         background: var(--nx-navbar-bg);
+        box-shadow: inset 0 2px 0 var(--nx-tab-indicator, transparent);
         color: var(--nx-navbar-fg);
         cursor: default;
     }

@@ -4,6 +4,11 @@
 // through var(--nx-*) and nothing else, so switching data-theme on the
 // overlay root swaps colours without moving a pixel.
 //
+// data-theme is the design of the user's theme (systray picker, stored on
+// nexidoo.theme.config.design): "accent" (Classic) builds the palette from
+// the theme accent, the five others are fixed and match the navbar and app
+// tabs (design_tokens.scss).
+//
 //   --nx-surface / --nx-raised   page and raised surfaces (header, dialog)
 //   --nx-ink / --nx-muted        text; muted stays >= 4.5:1 on surface and card
 //   --nx-accent / --nx-accent2   accent text, links, headline gradient stops
@@ -18,8 +23,43 @@
 
 $-themed: ".nx-overlay";
 
-// Night (default): deep navy, cyan accent
+// Classic: the accent as the surface, like the navbar. Built from the drawer
+// tokens, which tokens.scss resolves on :root (text on them stays >= 4.5:1),
+// so nothing here refers back to a name this block redefines.
 #{$-themed},
+#{$-themed}[data-theme="accent"] {
+    color-scheme: normal;
+    --nx-surface: var(--nx-drawer-solid);
+    --nx-raised: color-mix(in srgb, var(--nx-drawer-fg) 8%, var(--nx-drawer-solid));
+    --nx-ink: var(--nx-drawer-fg);
+    --nx-muted: color-mix(in srgb, var(--nx-drawer-fg) 84%, var(--nx-drawer-solid));
+    --nx-accent: var(--nx-drawer-fg);
+    --nx-accent2: var(--nx-drawer-fg);
+    --nx-card: color-mix(in srgb, var(--nx-drawer-fg) 9%, transparent);
+    --nx-card-hover: color-mix(in srgb, var(--nx-drawer-fg) 16%, transparent);
+    --nx-cardBd: color-mix(in srgb, var(--nx-drawer-fg) 22%, transparent);
+    --nx-input: color-mix(in srgb, var(--nx-drawer-fg) 10%, var(--nx-drawer-solid));
+    --nx-btn: var(--nx-drawer-fg);
+    --nx-btn-ink: var(--nx-drawer-solid);
+    --nx-btn-bd: transparent;
+    --nx-ghost-bd: color-mix(in srgb, var(--nx-drawer-fg) 35%, transparent);
+    --nx-glow: radial-gradient(600px 300px at 85% 0%, color-mix(in srgb, var(--nx-drawer-fg) 12%, transparent), transparent 70%);
+    --nx-headline: linear-gradient(90deg, var(--nx-drawer-fg), var(--nx-drawer-fg));
+    --nx-pill: color-mix(in srgb, var(--nx-drawer-fg) 14%, transparent);
+    --nx-pill-ink: var(--nx-drawer-fg);
+    --nx-current: var(--nx-drawer-fg);
+    --nx-current-ink: var(--nx-drawer-solid);
+    --nx-current-muted: color-mix(in srgb, var(--nx-drawer-solid) 70%, var(--nx-drawer-fg));
+    --nx-hint: color-mix(in srgb, var(--nx-drawer-fg) 10%, transparent);
+    --nx-drop: var(--nx-drawer-fg);
+    --nx-scrim: rgba(0, 0, 0, .55);
+    --nx-shadow: 0 24px 56px rgba(0, 0, 0, .35);
+    --nx-focus: var(--nx-drawer-fg);
+    --nx-bw: 1px;
+    --nx-link-deco: none;
+}
+
+// Night: deep navy, cyan accent
 #{$-themed}[data-theme="night"] {
     color-scheme: dark;
     --nx-surface: #0A1024;
@@ -52,7 +92,7 @@ $-themed: ".nx-overlay";
     --nx-link-deco: none;
 }
 
-// Paper: light, for daytime (auto 7:00-19:00)
+// Paper: light, for daytime
 #{$-themed}[data-theme="paper"] {
     color-scheme: light;
     --nx-surface: #FFFFFF;

@@ -56,6 +56,8 @@ $-dark: $o-webclient-color-scheme == dark;
     --nx-drawer-bg: #{if($-dark,
         'linear-gradient(160deg, color-mix(in srgb, var(--nx-accent) 38%, #{$o-gray-100}), color-mix(in srgb, var(--nx-accent) 14%, #{$o-gray-100}))',
         'linear-gradient(160deg, var(--nx-accent), var(--nx-accent-deep))')};
+    // One flat colour from that range, for surfaces that cannot take a gradient
+    --nx-drawer-solid: #{if($-dark, 'color-mix(in srgb, var(--nx-accent) 26%, #{$o-gray-100})', 'var(--nx-accent-deep)')};
     --nx-drawer-fg: #{if($-dark, $o-gray-900, 'var(--nx-on-accent)')};
     --nx-drawer-muted: color-mix(in srgb, var(--nx-drawer-fg) 85%, transparent);
     --nx-drawer-tile: color-mix(in srgb, var(--nx-drawer-fg) 9%, transparent);

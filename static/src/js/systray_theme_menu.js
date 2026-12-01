@@ -1,7 +1,8 @@
 /** @odoo-module **/
 /**
  * Nexidoo Theme Systray Menu
- * Pick a theme, change its accent, choose drawer or sidebar navigation.
+ * Pick a theme (a colour design or an accent colour), change its accent,
+ * choose drawer or sidebar navigation.
  */
 
 import { Component, useState } from "@odoo/owl";
@@ -10,7 +11,16 @@ import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 
-const THEME_FIELDS = ["id", "name", "theme_main_color", "theme_active", "is_custom", "menu_type"];
+const THEME_FIELDS = ["id", "name", "theme_main_color", "theme_active", "is_custom", "menu_type", "design"];
+
+// Swatch colours for the fixed designs: [bar surface, accent] (design_tokens.scss)
+const DESIGN_SWATCHES = {
+    night: ["#111A36", "#67E8F9"],
+    paper: ["#FFFFFF", "#1D4ED8"],
+    harbour: ["#1A2C6B", "#67E8F9"],
+    mist: ["#EEF2F7", "#0E7490"],
+    signal: ["#000000", "#67E8F9"],
+};
 
 export class NexidooThemeMenu extends Component {
     static template = "nexidoo_complete_theme.ThemeMenu";
@@ -31,6 +41,25 @@ export class NexidooThemeMenu extends Component {
 
     get menuType() {
         return this.themeService.menuType;
+    }
+
+    get designThemes() {
+        return this.state.themes.filter((t) => DESIGN_SWATCHES[t.design]);
+    }
+
+    get accentThemes() {
+        return this.state.themes.filter((t) => !DESIGN_SWATCHES[t.design]);
+    }
+
+    get hasDesign() {
+        return Boolean(DESIGN_SWATCHES[this.activeTheme?.design]);
+    }
+
+    swatchStyle(theme) {
+        const design = DESIGN_SWATCHES[theme.design];
+        return design
+            ? `background: linear-gradient(135deg, ${design[0]} 0 55%, ${design[1]} 55% 100%)`
+            : `background-color: ${theme.theme_main_color}`;
     }
 
     get canDeleteTheme() {

@@ -19,7 +19,7 @@
     --o-navbar-badge-color: var(--nx-navbar-bg);
     --o-navbar-badge-text-shadow: none;
 
-    border-bottom: 1px solid color-mix(in srgb, var(--nx-navbar-bg), #000 14%);
+    border-bottom: 1px solid var(--nx-navbar-border, color-mix(in srgb, var(--nx-navbar-bg), #000 14%));
     background: var(--nx-navbar-bg);
     color: var(--nx-navbar-fg);
 

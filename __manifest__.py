@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Nexidoo Complete Theme',
-    'version': '18.0.1.5.0',
+    'version': '18.0.1.6.0',
     'category': 'Themes/Backend',
     'summary': 'Apps menu and per-user color theming',
     'description': """
@@ -12,13 +12,14 @@ This module provides essential rebranding with minimal modifications:
 
 **Included Features:**
 * Apps menu: overlay with search, recents, folders and grouped apps
-  (5 colour themes, Edit mode for drag-drop), or a sidebar
+  (Edit mode for drag-drop, All apps as tiles or a kanban board), or a sidebar
 * App tabs: each app opens in its own tab above the navbar; drag to reorder, search filters kept per tab
 * Per-user accent color theming: navbar, buttons, links, tabs, checkboxes,
   statusbar and focus rings, with text colors derived for contrast
 * A flat, compact look built on Odoo's own $o-* / --bs-* variables,
   with a matching dark scheme for web_dark_mode
-* Multiple theme presets
+* Theme presets: five colour designs (Night, Paper, Harbour, Mist, Signal)
+  that restyle the navbar, app tabs and apps overlay, plus accent colours
 
 Debranding (titles, login footer, database manager, mail) and hiding
 Enterprise-only apps/settings are left to dedicated modules.
@@ -55,6 +56,7 @@ This minimal version ensures compatibility and prevents modal/view issues.
 
             # Accent tokens and their bridge into --bs-* / --NavBar-* / --o-*
             'nexidoo_complete_theme/static/src/scss/tokens.scss',
+            'nexidoo_complete_theme/static/src/scss/design_tokens.scss',
             'nexidoo_complete_theme/static/src/scss/backend.scss',
 
             # Apps menu

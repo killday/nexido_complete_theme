@@ -5,9 +5,21 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 COLOR_FIELDS = ('theme_main_color',)
-THEME_READ_FIELDS = ['id', 'name', *COLOR_FIELDS, 'theme_active', 'is_custom', 'menu_type']
+THEME_READ_FIELDS = ['id', 'name', *COLOR_FIELDS, 'theme_active', 'is_custom', 'menu_type', 'design']
 HEX_COLOR_RE = re.compile(r'^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$')
 DEFAULT_ACCENT = '#2b4cf2'
+
+# Colour designs for the navbar, app tabs and apps overlay. "accent" derives
+# them from the theme accent; the others are fixed palettes (design_tokens.scss
+# and overlay_tokens.scss), set as data-nx-design on <html>.
+DESIGNS = [
+    ('accent', 'Classic (accent colour)'),
+    ('night', 'Night'),
+    ('paper', 'Paper'),
+    ('harbour', 'Harbour'),
+    ('mist', 'Mist'),
+    ('signal', 'Signal (high contrast)'),
+]
 
 # Surfaces that accent text (links, tabs, focus rings) must stay readable on:
 # the light webclient background and the raised dark surface (tokens.scss)
@@ -116,6 +128,14 @@ class NexidooThemeConfig(models.Model):
         string="Base Theme Colors",
         help="Original colors for this theme (JSON format)"
     )
+    design = fields.Selection(
+        DESIGNS,
+        string="Design",
+        default='accent',
+        required=True,
+        help="Colour design of the navbar, app tabs and apps overlay. "
+             "Classic derives them from the accent colour.",
+    )
     menu_type = fields.Selection(
         [('drawer', 'Drawer Menu'), ('sidebar', 'Sidebar Menu')],
         string="Menu Type",
@@ -173,6 +193,7 @@ class NexidooThemeConfig(models.Model):
             current_theme = self.search([('id', '=', current_theme_id)])
             if current_theme:
                 theme_data['theme_main_color'] = current_theme.theme_main_color
+                theme_data['design'] = current_theme.design
         
         theme_obj = self.create(theme_data)
         theme_data = self._get_user_themes()
@@ -192,6 +213,7 @@ class NexidooThemeConfig(models.Model):
                 'name': _("%(theme)s (custom)", theme=self.name),
                 'user_id': self.env.user.id,
                 'theme_main_color': self.theme_main_color,
+                'design': self.design,
                 'menu_type': self.menu_type,
                 'is_custom': True,
             })

@@ -1,6 +1,6 @@
 /** @odoo-module **/
 /**
- * Apps overlay catalog: categories, default folders, recents and theme choice.
+ * Apps overlay catalog: categories, default folders, recents and the All apps view.
  * Pure helpers (no OWL), so the overlay component stays about rendering.
  *
  * Apps are matched on their root menu xmlid ("account.menu_finance"), which
@@ -56,18 +56,33 @@ export const CATEGORIES = [
 
 export const OTHER_CATEGORY = { key: "other", label: _t("Other") };
 
-export function categoryOf(app) {
+const ALL_CATEGORIES = [...CATEGORIES, OTHER_CATEGORY];
+
+/** Category from the app's menu xmlid, ignoring what the user chose */
+export function naturalCategoryOf(app) {
     const xmlid = app.xmlid || "";
     return CATEGORIES.find((cat) => cat.match.some((re) => re.test(xmlid))) || OTHER_CATEGORY;
 }
 
-/** Apps grouped by category, in CATEGORIES order, each group keeping the given order */
-export function groupApps(apps) {
-    const groups = new Map([...CATEGORIES, OTHER_CATEGORY].map((c) => [c.key, { ...c, apps: [] }]));
+/** overrides: {appId: categoryKey} chosen by the user in the kanban view */
+export function categoryOf(app, overrides = {}) {
+    const chosen = overrides[app.id];
+    return ALL_CATEGORIES.find((cat) => cat.key === chosen) || naturalCategoryOf(app);
+}
+
+/**
+ * Apps grouped by category, in CATEGORIES order, each group keeping the given
+ * order. Empty groups are left out unless includeEmpty (kanban columns are drop
+ * targets, so they stay; "Other" only shows when it holds something).
+ */
+export function groupApps(apps, overrides = {}, { includeEmpty = false } = {}) {
+    const groups = new Map(ALL_CATEGORIES.map((c) => [c.key, { key: c.key, label: c.label, apps: [] }]));
     for (const app of apps) {
-        groups.get(categoryOf(app).key).apps.push(app);
+        groups.get(categoryOf(app, overrides).key).apps.push(app);
     }
-    return [...groups.values()].filter((g) => g.apps.length);
+    return [...groups.values()].filter(
+        (g) => g.apps.length || (includeEmpty && g.key !== OTHER_CATEGORY.key)
+    );
 }
 
 // = Default folders, created once per user when they have none
@@ -101,7 +116,7 @@ export function defaultFolderSpecs(apps) {
     })).filter((spec) => spec.appIds.length);
 }
 
-// = Per-user browser storage (recents, seeding flag, theme)
+// = Per-user browser storage (recents, seeding flag, All apps view)
 // ----------------------------------------------------------------------------
 // Each key holds {[userId]: value}, so two users sharing a browser stay apart.
 
@@ -153,33 +168,16 @@ export function markFoldersSeeded(userId) {
     writeStore(SEEDED_KEY, userId, true);
 }
 
-// = Colour themes (tokens live in overlay_tokens.scss under [data-theme])
+// = All apps view: "list" (grouped tiles) or "kanban" (a column per category)
 // ----------------------------------------------------------------------------
-const THEME_KEY = "nx_overlay_theme";
+const VIEW_KEY = "nx_all_apps_view";
+export const ALL_APPS_VIEWS = ["list", "kanban"];
 
-export const THEMES = [
-    { key: "night", label: _t("Night") },
-    { key: "auto", label: _t("Auto (Paper 7–19h)") },
-    { key: "paper", label: _t("Paper") },
-    { key: "harbour", label: _t("Harbour") },
-    { key: "mist", label: _t("Mist") },
-    { key: "signal", label: _t("Signal (high contrast)") },
-];
-
-export function getThemePreference(userId) {
-    const value = readStore(THEME_KEY)[userId];
-    return THEMES.some((t) => t.key === value) ? value : "night";
+export function getAllAppsView(userId) {
+    const value = readStore(VIEW_KEY)[userId];
+    return ALL_APPS_VIEWS.includes(value) ? value : "list";
 }
 
-export function setThemePreference(userId, value) {
-    writeStore(THEME_KEY, userId, value);
-}
-
-/** The theme actually applied: "auto" is Paper by day, Night otherwise */
-export function resolveTheme(preference, date = new Date()) {
-    if (preference !== "auto") {
-        return preference;
-    }
-    const hour = date.getHours();
-    return hour >= 7 && hour < 19 ? "paper" : "night";
+export function setAllAppsView(userId, value) {
+    writeStore(VIEW_KEY, userId, value);
 }

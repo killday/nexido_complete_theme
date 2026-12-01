@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates>
+    <!-- One theme swatch (expects `theme` in scope) -->
+    <t t-name="nexidoo_complete_theme.ThemeSwatch">
+        <button type="button"
+                class="o_nexidoo_theme_swatch"
+                t-att-aria-pressed="theme.id === activeTheme?.id ? 'true' : 'false'"
+                t-att-title="theme.name"
+                t-on-click="() => this.selectTheme(theme)">
+            <span class="o_nexidoo_theme_swatch_color" t-att-style="swatchStyle(theme)"/>
+            <span class="o_nexidoo_theme_swatch_name" t-esc="theme.name"/>
+        </button>
+    </t>
+
     <!-- Nexidoo Theme Systray Menu -->
     <t t-name="nexidoo_complete_theme.ThemeMenu">
         <Dropdown position="'bottom-end'" menuClass="'o_nexidoo_theme_panel p-0'" onOpened.bind="loadThemes">
@@ -10,17 +22,20 @@
                 <div class="o_nexidoo_theme_panel_body" t-att-aria-busy="state.busy ? 'true' : 'false'">
                     <section class="o_nexidoo_theme_section">
                         <h2 class="o_nexidoo_theme_heading">Theme</h2>
-                        <div t-if="state.loaded" class="o_nexidoo_theme_swatches" role="group" aria-label="Themes">
-                            <button t-foreach="state.themes" t-as="theme" t-key="theme.id"
-                                    type="button"
-                                    class="o_nexidoo_theme_swatch"
-                                    t-att-aria-pressed="theme.id === activeTheme?.id ? 'true' : 'false'"
-                                    t-att-title="theme.name"
-                                    t-on-click="() => this.selectTheme(theme)">
-                                <span class="o_nexidoo_theme_swatch_color" t-attf-style="background-color: {{ theme.theme_main_color }}"/>
-                                <span class="o_nexidoo_theme_swatch_name" t-esc="theme.name"/>
-                            </button>
-                        </div>
+                        <t t-if="state.loaded">
+                            <h3 t-if="designThemes.length" class="o_nexidoo_theme_subheading" id="o_nexidoo_designs_label">Designs</h3>
+                            <div t-if="designThemes.length" class="o_nexidoo_theme_swatches" role="group" aria-labelledby="o_nexidoo_designs_label">
+                                <t t-foreach="designThemes" t-as="theme" t-key="theme.id">
+                                    <t t-call="nexidoo_complete_theme.ThemeSwatch"/>
+                                </t>
+                            </div>
+                            <h3 t-if="accentThemes.length" class="o_nexidoo_theme_subheading" id="o_nexidoo_accents_label">Accent colours</h3>
+                            <div t-if="accentThemes.length" class="o_nexidoo_theme_swatches" role="group" aria-labelledby="o_nexidoo_accents_label">
+                                <t t-foreach="accentThemes" t-as="theme" t-key="theme.id">
+                                    <t t-call="nexidoo_complete_theme.ThemeSwatch"/>
+                                </t>
+                            </div>
+                        </t>
                         <div t-else="" class="o_nexidoo_theme_loading text-muted">
                             <i class="fa fa-circle-o-notch fa-spin me-2" role="img" aria-hidden="true"/>Loading themes…
                         </div>
@@ -36,6 +51,9 @@
                                    t-on-change="onAccentChange"/>
                             <code class="o_nexidoo_theme_accent_value" t-esc="activeTheme?.theme_main_color"/>
                         </div>
+                        <p t-if="hasDesign" class="o_nexidoo_theme_hint">
+                            Colours buttons, links and checkboxes. The top bars keep the design's colours.
+                        </p>
                         <p t-if="activeTheme and !activeTheme.is_custom" class="o_nexidoo_theme_hint">
                             Changing a shared theme saves your own copy.
                         </p>

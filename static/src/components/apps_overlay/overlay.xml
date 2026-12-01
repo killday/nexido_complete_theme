@@ -132,47 +132,110 @@
                     </div>
                 </section>
 
-                <!-- All apps, grouped -->
+                <!-- All apps: grouped tiles (list) or a column per category (kanban) -->
                 <section t-if="!state.query" class="nx-section" aria-labelledby="nx_all_title">
                     <div class="nx-section__head">
                         <h3 id="nx_all_title" class="nx-label">
                             <i class="oi oi-apps" aria-hidden="true"/> All apps
                         </h3>
-                    </div>
-                    <div t-foreach="groups" t-as="group" t-key="group.key" class="nx-group"
-                         t-att-aria-describedby="state.editing ? 'nx_edit_hint' : false">
-                        <h4 class="nx-group__label">
-                            <t t-esc="group.label"/>
-                            <span class="nx-label__count"><t t-esc="group.apps.length"/></span>
-                        </h4>
-                        <p t-if="group.collapsed" class="nx-group__collapsed">
-                            Collapsed for your role.
-                            <button type="button" class="nx-link" t-on-click="toggleAllGroups">
-                                Show <t t-esc="group.apps.length"/> apps
+                        <div class="nx-segmented" role="group" aria-label="All apps view">
+                            <button type="button" class="nx-segmented__btn"
+                                    t-att-aria-pressed="isKanban ? 'false' : 'true'"
+                                    t-on-click="() => this.setAllView('list')">
+                                <i class="fa fa-th-large" aria-hidden="true"/> List
                             </button>
-                        </p>
-                        <div t-else="" class="nx-grid" data-nx-grid="">
-                            <t t-foreach="group.apps" t-as="app" t-key="'app_' + app.id">
-                                <AppMenuItem
-                                    app="app"
-                                    currentApp="currentApp"
-                                    href="getHref(app)"
-                                    caption="isCurrent(app) ? 'Current' : undefined"
-                                    extraClass="(isCurrent(app) ? 'is-current ' : '') + dropClass('app_' + app.id)"
-                                    draggable="state.editing"
-                                    onClick.bind="onSelectApp"
-                                    onDragStart.bind="onAppDragStart"
-                                    onDragEnd.bind="onDragEnd"
-                                    onDragOver.bind="onAppDragOver"
-                                    onDragLeave.bind="onAppDragLeave"
-                                    onDrop.bind="onAppDrop"
-                                />
-                            </t>
+                            <button type="button" class="nx-segmented__btn"
+                                    t-att-aria-pressed="isKanban ? 'true' : 'false'"
+                                    t-on-click="() => this.setAllView('kanban')">
+                                <i class="fa fa-columns" aria-hidden="true"/> Kanban
+                            </button>
                         </div>
                     </div>
+
+                    <t t-if="isKanban">
+                        <p class="nx-board-hint" id="nx_board_hint">
+                            Drag apps to reorder them or move them to another category.
+                            With the keyboard: <kbd>Alt</kbd> + arrow keys.
+                        </p>
+                        <div class="nx-board">
+                            <section t-foreach="columns" t-as="column" t-key="'col_' + column.key"
+                                     t-attf-class="nx-col {{ state.dropTarget?.key === 'col_' + column.key ? 'nx-drop-end' : '' }}"
+                                     t-att-aria-label="column.label"
+                                     t-on-dragover.prevent="() => this.onColumnDragOver(column)"
+                                     t-on-dragleave="(ev) => this.onColumnDragLeave(column, ev)"
+                                     t-on-drop.prevent="() => this.onColumnDrop(column)">
+                                <h4 class="nx-col__head">
+                                    <span t-esc="column.label"/>
+                                    <span class="nx-col__count" t-esc="column.apps.length"/>
+                                </h4>
+                                <p t-if="column.collapsed and column.apps.length" class="nx-group__collapsed">
+                                    Collapsed for your role.
+                                    <button type="button" class="nx-link" t-on-click="toggleAllGroups">
+                                        Show <t t-esc="column.apps.length"/> apps
+                                    </button>
+                                </p>
+                                <div t-else="" class="nx-col__body" data-nx-grid=""
+                                     aria-describedby="nx_board_hint">
+                                    <div t-foreach="column.apps" t-as="app" t-key="'card_' + app.id"
+                                         class="nx-card" t-att-data-nx-card="app.id">
+                                        <AppMenuItem
+                                            app="app"
+                                            currentApp="currentApp"
+                                            href="getHref(app)"
+                                            caption="isCurrent(app) ? 'Current' : undefined"
+                                            extraClass="(isCurrent(app) ? 'is-current ' : '') + dropClass('card_' + app.id)"
+                                            draggable="true"
+                                            onClick.bind="onSelectApp"
+                                            onDragStart.bind="onAppDragStart"
+                                            onDragEnd.bind="onDragEnd"
+                                            onDragOver.bind="onCardDragOver"
+                                            onDragLeave.bind="onCardDragLeave"
+                                            onDrop.bind="onCardDrop"
+                                        />
+                                    </div>
+                                    <p t-if="!column.apps.length" class="nx-col__empty">Drop apps here</p>
+                                </div>
+                            </section>
+                        </div>
+                        <p class="visually-hidden" role="status" aria-live="polite" t-esc="state.liveMessage"/>
+                    </t>
+
+                    <t t-else="">
+                        <div t-foreach="groups" t-as="group" t-key="group.key" class="nx-group"
+                             t-att-aria-describedby="state.editing ? 'nx_edit_hint' : false">
+                            <h4 class="nx-group__label">
+                                <t t-esc="group.label"/>
+                                <span class="nx-label__count"><t t-esc="group.apps.length"/></span>
+                            </h4>
+                            <p t-if="group.collapsed" class="nx-group__collapsed">
+                                Collapsed for your role.
+                                <button type="button" class="nx-link" t-on-click="toggleAllGroups">
+                                    Show <t t-esc="group.apps.length"/> apps
+                                </button>
+                            </p>
+                            <div t-else="" class="nx-grid" data-nx-grid="">
+                                <t t-foreach="group.apps" t-as="app" t-key="'app_' + app.id">
+                                    <AppMenuItem
+                                        app="app"
+                                        currentApp="currentApp"
+                                        href="getHref(app)"
+                                        caption="isCurrent(app) ? 'Current' : undefined"
+                                        extraClass="(isCurrent(app) ? 'is-current ' : '') + dropClass('app_' + app.id)"
+                                        draggable="state.editing"
+                                        onClick.bind="onSelectApp"
+                                        onDragStart.bind="onAppDragStart"
+                                        onDragEnd.bind="onDragEnd"
+                                        onDragOver.bind="onAppDragOver"
+                                        onDragLeave.bind="onAppDragLeave"
+                                        onDrop.bind="onAppDrop"
+                                    />
+                                </t>
+                            </div>
+                        </div>
+                    </t>
                 </section>
 
-                <!-- Footer: role, expand, theme -->
+                <!-- Footer: role, expand -->
                 <footer class="nx-footer">
                     <p class="nx-footer__role">
                         <span>Role: <strong t-esc="role.label"/></span>
@@ -191,15 +254,11 @@
                         <span aria-hidden="true">•</span>
                         <span><kbd>Alt</kbd> <kbd>H</kbd> to reopen</span>
                     </p>
-                    <label class="nx-theme-picker">
-                        <span>Theme</span>
-                        <select class="nx-select" t-on-change="onThemeChange">
-                            <t t-foreach="themes" t-as="option" t-key="option.key">
-                                <option t-att-value="option.key" t-att-selected="option.key === state.themePref"
-                                        t-esc="option.label"/>
-                            </t>
-                        </select>
-                    </label>
+                    <p class="nx-footer__theme">
+                        <i class="fa fa-paint-brush" aria-hidden="true"/>
+                        <span>Theme: <strong t-esc="themeState.theme?.name or 'Default'"/></span>
+                        <span>· change it from the brush menu in the top bar</span>
+                    </p>
                 </footer>
             </div>
 

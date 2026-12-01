@@ -93,3 +93,46 @@ class TestThemeConfig(TransactionCase):
         Users.reset_user_theme()
         self.assertFalse(self.user_a.nexidoo_theme_id)
         self.assertEqual(self.Theme.with_user(self.user_a).find_active()['id'], self.predefined.id)
+
+    def test_design_presets_exist(self):
+        designs = set(self.Theme.search([('user_id', '=', False)]).mapped('design'))
+        self.assertTrue({'night', 'paper', 'harbour', 'mist', 'signal'} <= designs)
+
+    def test_find_active_returns_design(self):
+        night = self.env.ref('nexidoo_complete_theme.nexidoo_theme_night')
+        self.env['res.users'].with_user(self.user_a).set_user_theme(night.id)
+        self.assertEqual(self.Theme.with_user(self.user_a).find_active()['design'], 'night')
+        self.assertEqual(self.Theme.with_user(self.user_b).find_active()['design'], 'accent')
+
+    def test_update_color_keeps_design(self):
+        paper = self.env.ref('nexidoo_complete_theme.nexidoo_theme_paper')
+        result = paper.with_user(self.user_a).update_color('theme_main_color', '#123456')
+        self.assertEqual(self.Theme.browse(result['theme_id']).design, 'paper')
+
+
+@tagged('post_install', '-at_install')
+class TestAppLayout(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_a = new_test_user(cls.env, login='layout_a', groups='base.group_user')
+        cls.user_b = new_test_user(cls.env, login='layout_b', groups='base.group_user')
+
+    def test_order_only_save_keeps_categories(self):
+        Position = self.env['user.app.position'].with_user(self.user_a)
+        Position.save_user_app_positions({'1': 0, '2': 1}, {'2': 'finance'})
+        # The sidebar saves the order alone
+        Position.save_user_app_positions({'2': 0, '1': 1})
+        self.assertEqual(Position.get_user_app_positions(), {2: 0, 1: 1})
+        self.assertEqual(Position.get_user_app_categories(), {2: 'finance'})
+
+    def test_category_can_be_reset(self):
+        Position = self.env['user.app.position'].with_user(self.user_a)
+        Position.save_user_app_positions({'1': 0}, {'1': 'admin'})
+        Position.save_user_app_positions({'1': 0}, {'1': False})
+        self.assertEqual(Position.get_user_app_categories(), {})
+
+    def test_layout_is_per_user(self):
+        self.env['user.app.position'].with_user(self.user_a).save_user_app_positions({'1': 0}, {'1': 'admin'})
+        self.assertEqual(self.env['user.app.position'].with_user(self.user_b).get_user_app_categories(), {})

@@ -1,0 +1,51 @@
+// Nexidoo colour designs for the app chrome
+// ============================================================================
+// A theme's `design` (theme_config.DESIGNS) is set as data-nx-design on <html>
+// by the theme service. "accent" (Classic) keeps the accent-derived values
+// from tokens.scss; the five fixed designs below replace the chrome tokens:
+//
+//   --nx-navbar-bg / -fg / -border    main navbar (hover/active derive from fg)
+//   --nx-tabstrip-bg / -border        app tabs strip; the active tab is navbar-bg
+//   --nx-tab-indicator                line on top of the active tab
+//   --nx-drawer-bg / -solid / -fg     sidebar menu and Classic overlay surface
+//
+// The apps overlay has its own, fuller palette per design (overlay_tokens.scss).
+// Views keep the light/dark webclient look; there the theme accent still
+// colours buttons, links and checkboxes.
+
+@mixin nx-design($navbar, $ink, $border, $strip, $strip-border, $indicator, $drawer) {
+    --nx-navbar-bg: #{$navbar};
+    --nx-navbar-fg: #{$ink};
+    --nx-navbar-border: #{$border};
+    --nx-tabstrip-bg: #{$strip};
+    --nx-tabstrip-border: #{$strip-border};
+    --nx-tab-indicator: #{$indicator};
+    --nx-drawer-bg: #{$drawer};
+    --nx-drawer-solid: #{$drawer};
+    --nx-drawer-fg: #{$ink};
+}
+
+:root[data-nx-design="night"] {
+    @include nx-design(#111A36, #F8FAFC, rgba(255, 255, 255, .08),
+        #0A1024, rgba(255, 255, 255, .14), #67E8F9, #0A1024);
+}
+
+:root[data-nx-design="paper"] {
+    @include nx-design(#FFFFFF, #0A1024, #E2E8F0,
+        #F1F5F9, #E2E8F0, #1D4ED8, #FFFFFF);
+}
+
+:root[data-nx-design="harbour"] {
+    @include nx-design(#1A2C6B, #F1F5FF, rgba(255, 255, 255, .10),
+        #132157, rgba(255, 255, 255, .16), #67E8F9, #132157);
+}
+
+:root[data-nx-design="mist"] {
+    @include nx-design(#FFFFFF, #0F1B3D, #D9E2EF,
+        #EEF2F7, #D9E2EF, #0E7490, #EEF2F7);
+}
+
+:root[data-nx-design="signal"] {
+    @include nx-design(#000000, #FFFFFF, #67E8F9,
+        #111318, #67E8F9, #67E8F9, #000000);
+}

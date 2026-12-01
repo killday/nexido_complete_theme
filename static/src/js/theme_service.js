@@ -1,14 +1,21 @@
 /** @odoo-module **/
 /**
  * Nexidoo Theme Service
- * Holds the theme in effect for the user and applies its CSS variables
- * (see tokens.scss). The theme arrives with session_info, so start-up needs
+ * Holds the theme in effect for the user, applies its CSS variables
+ * (see tokens.scss) and sets its colour design as data-nx-design on <html>
+ * (design_tokens.scss, overlay_tokens.scss). The theme arrives with session_info, so start-up needs
  * no RPC; webclient_bootstrap has already set the same variables early.
  */
 
 import { reactive } from "@odoo/owl";
 import { registry } from "@web/core/registry";
 import { session } from "@web/session";
+
+export const DESIGNS = ["accent", "night", "paper", "harbour", "mist", "signal"];
+
+function designOf(theme) {
+    return DESIGNS.includes(theme?.design) ? theme.design : "accent";
+}
 
 function applyCssVariables(css) {
     const root = document.documentElement;
@@ -30,12 +37,17 @@ export const nexidooThemeService = {
         function setTheme(theme) {
             state.theme = theme || null;
             applyCssVariables(theme?.css);
+            document.documentElement.dataset.nxDesign = designOf(theme);
         }
 
         setTheme(state.theme);
 
         return {
             state,
+            /** "accent" (Classic) or one of the fixed colour designs */
+            get design() {
+                return designOf(state.theme);
+            },
             get menuType() {
                 return state.theme?.menu_type || "drawer";
             },

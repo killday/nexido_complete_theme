@@ -50,5 +50,57 @@
             <field name="base_theme_colors">{"theme_main_color": "#f39b12"}</field>
             <field name="menu_type">drawer</field>
         </record>
+
+        <!-- Colour designs: navbar, app tabs and apps overlay share one palette.
+             The accent still drives buttons, links and checkboxes in views. -->
+        <record id="nexidoo_theme_night" model="nexidoo.theme.config">
+            <field name="name">Night</field>
+            <field name="design">night</field>
+            <field name="theme_main_color">#2563eb</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#2563eb"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+
+        <record id="nexidoo_theme_paper" model="nexidoo.theme.config">
+            <field name="name">Paper</field>
+            <field name="design">paper</field>
+            <field name="theme_main_color">#1d4ed8</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#1d4ed8"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+
+        <record id="nexidoo_theme_harbour" model="nexidoo.theme.config">
+            <field name="name">Harbour</field>
+            <field name="design">harbour</field>
+            <field name="theme_main_color">#1d4ed8</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#1d4ed8"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+
+        <record id="nexidoo_theme_mist" model="nexidoo.theme.config">
+            <field name="name">Mist</field>
+            <field name="design">mist</field>
+            <field name="theme_main_color">#0e7490</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#0e7490"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
+
+        <record id="nexidoo_theme_signal" model="nexidoo.theme.config">
+            <field name="name">Signal (high contrast)</field>
+            <field name="design">signal</field>
+            <field name="theme_main_color">#1e3a8a</field>
+            <field name="theme_active">False</field>
+            <field name="is_custom">False</field>
+            <field name="base_theme_colors">{"theme_main_color": "#1e3a8a"}</field>
+            <field name="menu_type">drawer</field>
+        </record>
     </data>
 </odoo>
