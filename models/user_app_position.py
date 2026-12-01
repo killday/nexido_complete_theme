@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 import json
+import time
 
 from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
@@ -11,6 +12,13 @@ from odoo.exceptions import ValidationError
 LAYOUT_MENU_ID = 0
 LAYOUT_MAX_KEYS = 200
 LAYOUT_MAX_LABEL = 40
+
+# Row with this menu_id holds the user's apps overlay preferences as JSON in
+# `category`: recently used apps and the All apps view. They used to live in
+# the browser (localStorage), so they differed per device.
+PREFS_MENU_ID = -1
+RECENTS_KEPT = 8
+ALL_APPS_VIEWS = ('kanban', 'list')
 
 # Apps overlay: small Apps-module categories folded into a main one, so the
 # All apps view is not split into one-app cards. Keyed by the top-level
@@ -67,7 +75,8 @@ class UserAppPosition(models.Model):
     ]
 
     def _own_rows(self):
-        return self.search([('user_id', '=', self.env.user.id), ('menu_id', '!=', LAYOUT_MENU_ID)])
+        """The current user's app rows (real menus only, not the sentinel rows)"""
+        return self.search([('user_id', '=', self.env.user.id), ('menu_id', '>', 0)])
 
     def _layout_row(self):
         return self.search([('user_id', '=', self.env.user.id), ('menu_id', '=', LAYOUT_MENU_ID)], limit=1)
@@ -109,6 +118,107 @@ class UserAppPosition(models.Model):
                 for k, v in list(labels.items())[:LAYOUT_MAX_KEYS]
                 if isinstance(k, str) and len(k) <= 100 and isinstance(v, str) and v.strip()
             },
+        }
+
+    # = Preferences that follow the user across devices
+    # ------------------------------------------------------------------------
+
+    def _prefs_row(self):
+        return self.search([('user_id', '=', self.env.user.id), ('menu_id', '=', PREFS_MENU_ID)], limit=1)
+
+    @api.model
+    def _clean_recents(self, recents):
+        """[{id, ts}] most recent first, distinct positive menu ids, at most RECENTS_KEPT"""
+        valid = []
+        for item in recents if isinstance(recents, list) else []:
+            if not isinstance(item, dict):
+                continue
+            menu_id, ts = item.get('id'), item.get('ts')
+            if not isinstance(menu_id, int) or isinstance(menu_id, bool) or menu_id <= 0:
+                continue
+            if not isinstance(ts, (int, float)) or isinstance(ts, bool) or ts < 0:
+                continue
+            valid.append({'id': menu_id, 'ts': int(ts)})
+        # Newest first, so the latest use of an app listed twice wins
+        valid.sort(key=lambda item: item['ts'], reverse=True)
+        result, seen = [], set()
+        for item in valid:
+            if item['id'] not in seen:
+                seen.add(item['id'])
+                result.append(item)
+        return result[:RECENTS_KEPT]
+
+    def _read_prefs(self, row=None):
+        row = row if row is not None else self._prefs_row()
+        try:
+            prefs = json.loads(row.category or '{}')
+        except ValueError:
+            prefs = {}
+        prefs = prefs if isinstance(prefs, dict) else {}
+        view = prefs.get('all_apps_view')
+        return {
+            'recents': self._clean_recents(prefs.get('recents')),
+            'all_apps_view': view if view in ALL_APPS_VIEWS else ALL_APPS_VIEWS[0],
+        }
+
+    def _write_prefs(self, **changes):
+        row = self._prefs_row()
+        prefs = self._read_prefs(row)
+        new = dict(prefs, **changes)
+        if new == prefs and row:
+            return prefs
+        value = json.dumps(new)
+        if row:
+            row.category = value
+        else:
+            self.create({'user_id': self.env.user.id, 'menu_id': PREFS_MENU_ID, 'position': 0, 'category': value})
+        return new
+
+    @api.model
+    def get_overlay_prefs(self):
+        """The current user's {recents: [{id, ts}], all_apps_view}, the same on every device"""
+        return self._read_prefs()
+
+    @api.model
+    def push_recent_app(self, menu_id):
+        """Put an app first in the current user's recent apps. ts is server time (ms),
+        so devices with different clocks agree. No write when it already is first."""
+        if not isinstance(menu_id, int) or isinstance(menu_id, bool) or menu_id <= 0:
+            raise ValidationError(_("Invalid app."))
+        recents = self._read_prefs()['recents']
+        if recents and recents[0]['id'] == menu_id:
+            return recents
+        now = int(time.time() * 1000)
+        recents = [{'id': menu_id, 'ts': now}] + [r for r in recents if r['id'] != menu_id]
+        return self._write_prefs(recents=recents[:RECENTS_KEPT])['recents']
+
+    @api.model
+    def merge_recent_apps(self, recents):
+        """Merge recents an earlier version kept in this browser into the user's own."""
+        merged = self._clean_recents(self._read_prefs()['recents'] + self._clean_recents(recents))
+        return self._write_prefs(recents=merged)['recents']
+
+    @api.model
+    def clear_recent_apps(self):
+        self._write_prefs(recents=[])
+        return True
+
+    @api.model
+    def set_all_apps_view(self, view):
+        if view not in ALL_APPS_VIEWS:
+            raise ValidationError(_("Invalid view."))
+        self._write_prefs(all_apps_view=view)
+        return True
+
+    @api.model
+    def get_overlay_data(self):
+        """Everything the apps overlay needs when it opens, in one call."""
+        return {
+            'positions': self.get_user_app_positions(),
+            'categories': self.get_user_app_categories(),
+            'store': self.get_app_store_categories(),
+            'layout': self.get_category_layout(),
+            'prefs': self.get_overlay_prefs(),
         }
 
     @api.model

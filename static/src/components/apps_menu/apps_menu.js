@@ -15,8 +15,6 @@ import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { AppMenuItem } from "@nexidoo_complete_theme/components/apps_menu_item/apps_menu_item";
 import { AppsMenuSearchBar } from "@nexidoo_complete_theme/components/searchbar/searchbar";
 import { AppsOverlay } from "@nexidoo_complete_theme/components/apps_overlay/overlay";
-import { pushRecent } from "@nexidoo_complete_theme/components/apps_overlay/overlay_catalog";
-import { user } from "@web/core/user";
 import { session } from "@web/session";
 import { localization } from "@web/core/l10n/localization";
 import { trapFocus } from "@nexidoo_complete_theme/components/apps_menu_tools";
@@ -96,11 +94,16 @@ export class AppsMenu extends Component {
         useHotkey("h", () => this.onMenuClick());
     }
 
+    /** Recent apps are per user on the server, so every device shows the same ones */
     _recordRecent() {
         const app = this.menuService.getCurrentApp();
-        if (app) {
-            pushRecent(user.userId, app.id);
+        if (!app || app.id === this._lastRecent) {
+            return;
         }
+        this._lastRecent = app.id;
+        this.orm.silent.call("user.app.position", "push_recent_app", [app.id]).catch(() => {
+            this._lastRecent = null;
+        });
     }
 
     onAppHover(appId, ev) {
@@ -199,13 +202,15 @@ export class AppsMenu extends Component {
         }
     }
 
+    /** Reload the user's app order; returns it (the overlay keeps its own copy) */
     async _loadAppPositions() {
         try {
             this.appPositions = await this.orm.call('user.app.position', 'get_user_app_positions', []);
         } catch (e) {
-            this.appPositions = {};
+            this.appPositions = this.appPositions || {};
         }
         this.state.appPositions = this.appPositions;
+        return this.appPositions;
     }
 
     get apps() {
@@ -249,6 +254,14 @@ export class AppsMenu extends Component {
         if (open_state) {
             this.state.filteredApps = this.allAppsSorted;
             this.state.searching = false;
+            if (this.isSidebar) {
+                // The order may have changed on another device since the page loaded
+                this._loadAppPositions().then(() => {
+                    if (this.state.open && !this.state.searching) {
+                        this.state.filteredApps = this.allAppsSorted;
+                    }
+                });
+            }
         }
     }
 

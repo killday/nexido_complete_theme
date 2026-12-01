@@ -30,15 +30,23 @@ The 6 upgrade runs marked CHECK (demo-check, template-nexidoo-learning-center, d
   - The flyout opens on the left in RTL, and the chevron flips (`.o_rtl`).
 - **No start-up RPC:** the app order comes with the page (`session_info['nexidoo_app_positions']`), so the navbar renders without waiting for `get_user_app_positions`. Older cached pages fall back to the RPC.
 - The focus trap is shared (`apps_menu_tools.trapFocus`) between the overlay and the sidebar.
+- **Apps overlay state is per user, no longer per device** (reported by the user 2026-12-01):
+  - Recents and the All apps List/Kanban choice used to live in localStorage. They are now in a second sentinel row of `user.app.position`: `menu_id = -1`, JSON in `category`, alongside the layout row `menu_id = 0`. No new column.
+  - Recents are pushed on every app change (`push_recent_app`, server time, no write when unchanged). An old browser's entries are merged once (`merge_recent_apps`) and removed from localStorage.
+  - App order: the overlay re-reads positions on every open, and the sidebar re-reads them when it opens, so a change on another device shows without a reload. Before, positions were read once per page load, so other devices showed the old order.
+  - The overlay now loads everything in one call (`get_overlay_data`), instead of 3 calls.
+  - `_own_rows` is `menu_id > 0`, so neither sentinel row counts as an app.
+- **Shorter Recent row** (user's choice: "smaller tiles"): the panel is 160 → 128 px and the tiles 97 → 76 px. The icon is 40 px on a 44 px plate (was 32 on 40). The time and "Current" text are visually hidden but kept for screen readers and in the tile tooltip ("Contacts · 4 minutes ago"). The current tile shows by its colour.
 - **Removed dead files** (never loaded; they are still in git history):
   - `wcolpick.js`, `sidebar_menu.js`, `ui_context.js`;
   - the `control_panel`, `search_panel` and `hotkey` components, `views/form`, `xml/sidebar.xml`;
   - 8 unused SCSS files, an unused SVG;
   - every `.bak` / `.backup`.
 - **Verified on the throwaway DB `zz_ntheme_tmp`**, now dropped:
-  - installed 1.6.3 from staging, then ran `-u` to 1.6.4 with tests. The migration logged `preset 'Dark Mode' renamed to 'Slate'`. **27 tests, 0 failed** (the app-tabs tour is skipped, see Open);
+  - installed 1.6.3 from staging, then ran `-u` to 1.6.4 with tests. The migration logged `preset 'Dark Mode' renamed to 'Slate'`. **35 tests, 0 failed** on the final run (the app-tabs tour is skipped, see Open);
   - in headless Chromium, 18 checks passed: 0 positions RPC on load; focus trap both ways; Enter opens the flyout; Tab moves into it; Escape closes the flyout, then the sidebar, with focus restored; tap and hover; a submenu link navigates; RTL positioning; 80 Tabs stay inside the overlay; 0 console errors.
-  - The script is `check_sidebar.js` in the 2026-12-01 session scratchpad.
+  - In two browser profiles (two "devices", same user): device B saw A's recents, A's List choice, and A's card and app order. An old localStorage entry was merged and removed. A, without reloading, saw B's recents on the next open. 0 console errors.
+  - The scripts are `check_sidebar.js` and `check_devices.js` in the 2026-12-01 session scratchpad.
 
 ### Deploy 1.6.4 (the user runs the sudo steps)
 The migration has to run, so upgrade every DB first, as for 1.6.x. There are no new columns, so a live swap in the middle would also be harmless.
@@ -59,7 +67,7 @@ Afterwards, check that `latest_version` is 18.0.1.6.4 on zeno-edge (MCP, `ir.mod
 - **App tabs tour has never passed.** It was skipped every run because `websocket-client` isn't in the venv; the one run on 2026-11-26 failed with "isTourReady falsy". Run it in a cloud session or with websocket-client installed.
 - **Phone layout:** the core mobile burger menu isn't themed. That belongs to the Nexidoo mobile project (`~/nexidoo-mobile`, `nexidoo_mobile`, design awaiting approval 2026-12-01), which uses 1.6.3 as its baseline.
 - **`app.folder` model:** folders were removed from the UI in 1.6.2, but `models/app_folder.py`, its ACL and record rule, and the users' folder rows remain. Dropping the model needs a migration; decide whether old folders should become categories first.
-- **Apps overlay:** it still makes 3 calls (`get_user_app_categories`, `get_app_store_categories`, `get_category_layout`) plus `hasGroup` when it opens. That's lazy, not at start-up.
+- **Apps overlay:** on open it makes 1 data call (`get_overlay_data`) plus `hasGroup`. It also pushes the current app to recents on every app change: one small write per switch, none when the app is already first.
 - **Apps overlay fonts:** it loads Bricolage Grotesque + Inter from Google Fonts. Some customers may need a self-hosted or system-font option (GDPR).
 - `apps_menu.scss` still has a few `.nexidoo-app-folder` / folder-drop-zone selectors from the folder days.
 - **Never answered by the user (Nov 28):**
@@ -102,4 +110,4 @@ Afterwards, check that `latest_version` is 18.0.1.6.4 on zeno-edge (MCP, `ir.mod
 | 1.6.1 | 2026-11-28 | Single-default fix. Kanban as category cards. Apps-module categories plus user categories. Card layout in a `menu_id=0` sentinel row. `MERGED_CATEGORIES`. Drawer contrast via `_drawer_color`. |
 | 1.6.2 | 2026-11-28 | Harbour as default (keeps an admin's choice). Folders and Edit mode removed. Recent row of 8. Masonry cards. Drag scroll guard. |
 | 1.6.3 | 2026-11-28 | Migration repairs presets stuck on `design='accent'` (happened on zeno-edge). All 65 DBs upgraded. |
-| 1.6.4 | 2026-12-01 | Slate rename, sidebar focus trap / keyboard / touch / RTL flyout, start-up RPC removed, dead files removed. Not deployed. |
+| 1.6.4 | 2026-12-01 | Slate rename. Sidebar focus trap, keyboard, touch and RTL flyout. Start-up RPC removed. Dead files removed. Overlay recents, view and order per user, not per device. Shorter Recent row. Not deployed. |

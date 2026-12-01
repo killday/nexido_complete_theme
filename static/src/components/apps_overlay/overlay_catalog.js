@@ -105,9 +105,12 @@ export function groupApps(apps, categories, store, overrides = {}, { includeEmpt
     );
 }
 
-// = Per-user browser storage (recents, All apps view)
+// = Browser storage of earlier versions
 // ----------------------------------------------------------------------------
-// Each key holds {[userId]: value}, so two users sharing a browser stay apart.
+// Recents, the All apps view and own categories used to live in localStorage,
+// so they differed per device. They are per user on the server now
+// (user.app.position); what a browser still holds is handed over once and
+// removed. Each key holds {[userId]: value}.
 
 function readStore(key) {
     try {
@@ -120,36 +123,40 @@ function readStore(key) {
 function writeStore(key, userId, value) {
     try {
         const store = readStore(key);
-        store[userId] = value;
-        window.localStorage.setItem(key, JSON.stringify(store));
+        if (value === undefined) {
+            delete store[userId];
+        } else {
+            store[userId] = value;
+        }
+        if (Object.keys(store).length) {
+            window.localStorage.setItem(key, JSON.stringify(store));
+        } else {
+            window.localStorage.removeItem(key);
+        }
     } catch {
-        // Private mode or blocked storage: the overlay works without it
+        // Private mode or blocked storage: nothing to hand over
     }
 }
 
-export const RECENTS_KEY = "nx_recents";
-const RECENTS_KEPT = 8;
+const RECENTS_KEY = "nx_recents";
+const VIEW_KEY = "nx_all_apps_view";
 export const RECENTS_SHOWN = 8;
+export const ALL_APPS_VIEWS = ["list", "kanban"];
 
-/** [{id, ts}] most recent first, distinct apps */
-export function getRecents(userId) {
+/** This browser's old recents and view for the user, removed from the browser */
+export function takeBrowserPrefs(userId) {
     const list = readStore(RECENTS_KEY)[userId];
-    return Array.isArray(list) ? list.filter((r) => r && r.id) : [];
+    const recents = Array.isArray(list)
+        ? list.filter((r) => r && Number.isInteger(r.id) && Number.isFinite(r.ts))
+        : [];
+    const view = readStore(VIEW_KEY)[userId];
+    writeStore(RECENTS_KEY, userId, undefined);
+    writeStore(VIEW_KEY, userId, undefined);
+    return { recents, view: ALL_APPS_VIEWS.includes(view) ? view : null };
 }
 
-export function pushRecent(userId, appId, now = Date.now()) {
-    const list = getRecents(userId).filter((r) => r.id !== appId);
-    list.unshift({ id: appId, ts: now });
-    writeStore(RECENTS_KEY, userId, list.slice(0, RECENTS_KEPT));
-}
-
-export function clearRecents(userId) {
-    writeStore(RECENTS_KEY, userId, []);
-}
-
-// = Own categories kept in the browser by an earlier version; moved into the
-//   server-side layout the next time the overlay opens
-// ----------------------------------------------------------------------------
+// Own categories kept in the browser by an earlier version; moved into the
+// server-side layout the next time the overlay opens
 const CUSTOM_KEY = "nx_custom_categories";
 
 export function getCustomCategories(userId) {
@@ -158,19 +165,5 @@ export function getCustomCategories(userId) {
 }
 
 export function setCustomCategories(userId, names) {
-    writeStore(CUSTOM_KEY, userId, names);
-}
-
-// = All apps view: "kanban" (a card per category, the default) or "list" (grouped tiles)
-// ----------------------------------------------------------------------------
-const VIEW_KEY = "nx_all_apps_view";
-export const ALL_APPS_VIEWS = ["list", "kanban"];
-
-export function getAllAppsView(userId) {
-    const value = readStore(VIEW_KEY)[userId];
-    return ALL_APPS_VIEWS.includes(value) ? value : "kanban";
-}
-
-export function setAllAppsView(userId, value) {
-    writeStore(VIEW_KEY, userId, value);
+    writeStore(CUSTOM_KEY, userId, names.length ? names : undefined);
 }

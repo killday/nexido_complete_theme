@@ -19,6 +19,7 @@
                 t-att-aria-roledescription="canDrag ? 'draggable app' : false"
                 draggable="false"
                 data-nx-tile=""
+                t-att-title="props.caption ? props.app.name + ' · ' + props.caption : false"
                 t-on-click.prevent.stop="onClick"
             >
                 <span class="nexidoo-app-item-wrapper">
@@ -29,7 +30,7 @@
                         t-att-src="webIconData"
                     />
                 </span>
-                <span class="nexidoo-app-menu-item__name" t-att-title="props.app.name">
+                <span class="nexidoo-app-menu-item__name" t-att-title="props.caption ? false : props.app.name">
                     <t t-out="props.app.name" />
                 </span>
                 <span t-if="props.caption" class="nexidoo-app-menu-item__caption" t-out="props.caption"/>

@@ -22,9 +22,7 @@ import { AppsMenuSearchBar } from "@nexidoo_complete_theme/components/searchbar/
 import { trapFocus } from "@nexidoo_complete_theme/components/apps_menu_tools";
 import {
     RECENTS_SHOWN,
-    clearRecents,
-    getAllAppsView,
-    getRecents,
+    ALL_APPS_VIEWS,
     buildCategories,
     customKey,
     getCustomCategories,
@@ -32,8 +30,8 @@ import {
     OTHER_CATEGORY,
     groupApps,
     naturalCategoryKey,
-    setAllAppsView,
     setCustomCategories,
+    takeBrowserPrefs,
 } from "./overlay_catalog";
 
 const { DateTime } = luxon;
@@ -72,7 +70,7 @@ export class AppsOverlay extends Component {
         this.state = useState({
             query: "",
             showAllGroups: false,
-            allView: getAllAppsView(this.userId),
+            allView: "kanban", // per user (server), set on load
             categories: {}, // {appId: categoryKey} chosen in the kanban view
             store: { categories: [], apps: {} }, // Apps-module categories (server)
             layout: { order: [], labels: {}, custom: [] }, // card order, names, own categories (server)
@@ -80,7 +78,8 @@ export class AppsOverlay extends Component {
             newCategoryName: "",
             renamingKey: null,
             renameValue: "",
-            recents: getRecents(this.userId),
+            recents: [], // [{id, ts}] per user (server), set on load
+            positions: null, // {appId: position}, fresh from the server on each open
             dropTarget: null, // {key, mode: "before"|"after"|"end"}
         });
         this.drag = null; // {type: "app"|"category", id}
@@ -167,7 +166,7 @@ export class AppsOverlay extends Component {
     // ------------------------------------------------------------------------
 
     get apps() {
-        const positions = this.props.appPositions || {};
+        const positions = this.state.positions || this.props.appPositions || {};
         return [...this.menuService.getApps()].sort(
             (a, b) => (positions[a.id] ?? 999) - (positions[b.id] ?? 999)
         );
@@ -296,14 +295,14 @@ export class AppsOverlay extends Component {
     }
 
     onClearRecents() {
-        clearRecents(this.userId);
         this.state.recents = [];
+        this.orm.silent.call("user.app.position", "clear_recent_apps", []).catch(() => {});
     }
 
     setAllView(view) {
         this.state.allView = view;
         this.state.dropTarget = null;
-        setAllAppsView(this.userId, view);
+        this.orm.silent.call("user.app.position", "set_all_apps_view", [view]).catch(() => {});
     }
 
     toggleAllGroups() {
@@ -352,19 +351,47 @@ export class AppsOverlay extends Component {
         }
     }
 
+    /**
+     * Everything per user comes from the server on each open (one call), so
+     * the layout, app order, recents and view are the same on every device.
+     */
     async _loadCategories() {
-        const call = (method, fallback) =>
-            this.orm.call("user.app.position", method, []).catch(() => fallback);
-        const [categories, store, layout] = await Promise.all([
-            call("get_user_app_categories", {}),
-            call("get_app_store_categories", { categories: [], apps: {} }),
-            call("get_category_layout", null),
-        ]);
-        this.state.categories = categories;
-        this.state.store = store;
-        if (layout) {
-            this.state.layout = layout;
-            await this._adoptBrowserCategories();
+        let data;
+        try {
+            data = await this.orm.call("user.app.position", "get_overlay_data", []);
+        } catch {
+            return; // the overlay still lists every app, in the page's order
+        }
+        this.state.positions = data.positions;
+        this.state.categories = data.categories;
+        this.state.store = data.store;
+        this.state.layout = data.layout;
+        // The current app's push_recent_app may still be on its way
+        const current = this.currentApp;
+        const recents = data.prefs.recents;
+        this.state.recents =
+            current && recents[0]?.id !== current.id
+                ? [{ id: current.id, ts: Date.now() }, ...recents.filter((r) => r.id !== current.id)]
+                : recents;
+        this.state.allView = data.prefs.all_apps_view;
+        await Promise.all([this._adoptBrowserCategories(), this._adoptBrowserPrefs()]);
+    }
+
+    /** Recents and the view an earlier version kept in this browser go to the user's own */
+    async _adoptBrowserPrefs() {
+        const { recents, view } = takeBrowserPrefs(this.userId);
+        try {
+            if (recents.length) {
+                this.state.recents = await this.orm.silent.call(
+                    "user.app.position", "merge_recent_apps", [recents]
+                );
+            }
+            // The browser's choice wins only over the default, never over a choice made since
+            if (view && view !== this.state.allView && this.state.allView === ALL_APPS_VIEWS[1]) {
+                this.setAllView(view);
+            }
+        } catch {
+            // Not adopted: the server values stay
         }
     }
 
@@ -666,12 +693,13 @@ export class AppsOverlay extends Component {
             delete categories[appId];
         }
         this.state.categories = categories; // show the move straight away
+        this.state.positions = positions;
         try {
             await this.orm.call("user.app.position", "save_user_app_positions", [
                 positions,
                 { [appId]: category },
             ]);
-            await this.props.reloadPositions();
+            this.state.positions = await this.props.reloadPositions();
         } catch (error) {
             this.state.categories = previous;
             this.notification.add(_t("The new app layout could not be saved."), { type: "danger" });

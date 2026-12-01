@@ -387,19 +387,32 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         @include nx-border;
     }
 
+    // A short row: less padding around it, small tiles where the icon fills
+    // its plate, and the time / "Current" text kept for screen readers and the
+    // tooltip only (the current tile shows by its colour)
+    .nx-panel.nx-recent {
+        padding: var(--nx-s2) var(--nx-s3) var(--nx-s3);
+
+        .nx-section__head {
+            margin-bottom: var(--nx-s2);
+        }
+    }
+
     .nx-recent .nx-grid--recent {
-        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+        gap: var(--nx-s2);
 
         .nexidoo-app-menu-item__link {
-            gap: var(--nx-s1);
+            gap: 2px;
             min-height: 0;
-            padding: var(--nx-s2) var(--nx-s1);
+            padding: 6px var(--nx-s1);
         }
 
         .nexidoo-app-menu-item__icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
+            width: 40px;
+            height: 40px;
+            padding: 2px;
+            border-radius: 10px;
         }
 
         .nexidoo-app-menu-item__name {
@@ -412,8 +425,7 @@ $-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
         }
 
         .nexidoo-app-menu-item__caption {
-            font-size: 11px;
-            line-height: 14px;
+            @include visually-hidden;
         }
     }
 
