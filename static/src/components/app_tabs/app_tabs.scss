@@ -1,0 +1,138 @@
+// App tabs: a strip of open apps above the main navbar, browser style.
+// The active tab takes the navbar's color so it reads as joined to it.
+// Colors come from the Nexidoo navbar tokens (tokens.scss), so they follow
+// the user's accent and the dark scheme.
+
+.o_nx_app_tabs {
+    --nx-tabs-bg: color-mix(in srgb, var(--nx-navbar-bg) 70%, #000);
+    // Inactive tabs: a lighter chip on the dark strip, clearly a tab but
+    // still darker than the active one (which matches the navbar).
+    --nx-tab-bg: color-mix(in srgb, var(--nx-navbar-fg) 14%, var(--nx-tabs-bg));
+    --nx-tab-bg-hover: color-mix(in srgb, var(--nx-navbar-fg) 24%, var(--nx-tabs-bg));
+    --nx-tab-border: color-mix(in srgb, var(--nx-navbar-fg) 22%, transparent);
+
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    min-height: 36px;
+    padding: 6px 8px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    background: var(--nx-tabs-bg);
+}
+
+.o_nx_app_tab {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 240px;
+    height: 30px;
+    padding: 0 6px 0 10px;
+    border: 1px solid var(--nx-tab-border);
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: var(--nx-tab-bg);
+    color: color-mix(in srgb, var(--nx-navbar-fg) 80%, transparent);
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+
+    &:hover {
+        background: var(--nx-tab-bg-hover);
+        color: var(--nx-navbar-fg);
+    }
+
+    &.active {
+        height: 32px;
+        border-color: transparent;
+        background: var(--nx-navbar-bg);
+        color: var(--nx-navbar-fg);
+        cursor: default;
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--nx-navbar-fg);
+        outline-offset: -2px;
+    }
+
+    // While dragging (class set by Odoo's sortable hook)
+    &.o_dragged {
+        z-index: 1000;
+        background: var(--nx-navbar-bg);
+        color: var(--nx-navbar-fg);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        cursor: grabbing;
+    }
+}
+
+.o_nx_app_tab_icon {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.o_nx_app_tab_label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+
+    .o_nx_app_tab.active & {
+        font-weight: 600;
+    }
+}
+
+.o_nx_app_tab_sub {
+    min-width: 0;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.75;
+
+    &::before {
+        content: "·";
+        margin-right: 6px;
+    }
+}
+
+.o_nx_app_tab_close {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.7rem;
+    opacity: 0;
+
+    .o_nx_app_tab:hover &,
+    .o_nx_app_tab.active &,
+    .o_nx_app_tab:focus-within & {
+        opacity: 0.75;
+    }
+
+    &:hover {
+        opacity: 1;
+        background: var(--nx-navbar-active);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .o_nx_app_tab,
+    .o_nx_app_tab_close {
+        transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+    }
+}

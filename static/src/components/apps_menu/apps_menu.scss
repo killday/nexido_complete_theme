@@ -7,6 +7,9 @@ $-drawer-z: $zindex-offcanvas;
 $-backdrop-z: $zindex-offcanvas-backdrop;
 $-flyout-z: $zindex-popover;
 $-folder-z: $zindex-modal-backdrop;
+// Bottom edge of the header: navbar plus the app tabs strip above it
+// (--nx-app-tabs-height is set by AppTabs, 0 when the strip is hidden).
+$-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
 
 // = Navbar button
 // ----------------------------------------------------------------------------
@@ -86,7 +89,7 @@ body.o_apps_menu_opened {
 // = Drawer
 // ----------------------------------------------------------------------------
 .nexidoo-drawer-mode {
-    inset: var(--o-navbar-height) 0 0 0;
+    inset: #{$-header-bottom} 0 0 0;
     z-index: $-drawer-z;
     overflow-y: auto;
     background: var(--nx-drawer-bg);
@@ -132,14 +135,14 @@ body.o_apps_menu_opened {
 // ----------------------------------------------------------------------------
 .nexidoo-sidebar-backdrop {
     position: fixed;
-    inset: var(--o-navbar-height) 0 0 0;
+    inset: #{$-header-bottom} 0 0 0;
     z-index: $-backdrop-z;
     background: rgba(21, 24, 30, if($o-webclient-color-scheme == dark, .55, .32));
     animation: nexidoo-fade-in 180ms var(--nx-ease);
 }
 
 .nexidoo-sidebar-mode {
-    inset: var(--o-navbar-height) auto 0 0;
+    inset: #{$-header-bottom} auto 0 0;
     z-index: $-drawer-z;
     display: flex;
     flex-direction: column;

@@ -4,8 +4,6 @@ import logging
 
 from odoo import SUPERUSER_ID, api
 
-from odoo.addons.nexidoo_complete_theme.hooks import _init_nexi_bot
-
 _logger = logging.getLogger(__name__)
 
 
@@ -49,5 +47,4 @@ def migrate(cr, version):
         if vals:
             theme.write(vals)
 
-    _init_nexi_bot(env)
     _logger.info("nexidoo_complete_theme: rebranding removed, themes migrated to per-user preferences")

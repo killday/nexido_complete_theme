@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="nexidoo_complete_theme.AppTabs">
+        <div t-if="visible" t-ref="root" class="o_nx_app_tabs d-print-none" role="tablist" aria-label="Open apps">
+            <t t-foreach="state.tabs" t-as="tab" t-key="tab.id">
+                <t t-set="isActive" t-value="tab.id === state.activeId"/>
+                <div class="o_nx_app_tab"
+                     t-att-class="{ 'active': isActive }"
+                     role="tab"
+                     t-att-aria-selected="isActive ? 'true' : 'false'"
+                     t-att-tabindex="isActive ? 0 : -1"
+                     t-att-data-tab-id="tab.id"
+                     t-att-title="tooltip(tab)"
+                     t-on-click="() => this.onClick(tab)"
+                     t-on-auxclick="(ev) => this.onAuxClick(ev, tab)"
+                     t-on-keydown="(ev) => this.onKeydown(ev, tab)">
+                    <img t-if="iconSrc(tab)" class="o_nx_app_tab_icon" t-att-src="iconSrc(tab)" alt=""/>
+                    <span class="o_nx_app_tab_label" t-esc="label(tab)"/>
+                    <span t-if="subtitle(tab)" class="o_nx_app_tab_sub" t-esc="subtitle(tab)"/>
+                    <button t-if="state.tabs.length > 1"
+                            type="button"
+                            class="o_nx_app_tab_close"
+                            tabindex="-1"
+                            t-att-aria-label="closeLabel(tab)"
+                            t-on-click.stop="() => this.appTabs.close(tab.id)">
+                        <i class="fa fa-times" aria-hidden="true"/>
+                    </button>
+                </div>
+            </t>
+        </div>
+    </t>
+
+    <!-- Tab strip above the main navbar -->
+    <t t-name="nexidoo_complete_theme.NavBar.AppTabs" t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//nav[hasclass('o_main_navbar')]" position="before">
+            <AppTabs/>
+        </xpath>
+    </t>
+
+</templates>

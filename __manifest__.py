@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Nexidoo Complete Theme',
-    'version': '18.0.1.2.0',
+    'version': '18.0.1.4.0',
     'category': 'Themes/Backend',
     'summary': 'Apps menu and per-user color theming',
     'description': """
@@ -12,12 +12,12 @@ This module provides essential rebranding with minimal modifications:
 
 **Included Features:**
 * Apps menu (drawer/sidebar with drag-drop and folders)
+* App tabs: each app opens in its own tab above the navbar; drag to reorder, search filters kept per tab
 * Per-user accent color theming: navbar, buttons, links, tabs, checkboxes,
   statusbar and focus rings, with text colors derived for contrast
 * A flat, compact look built on Odoo's own $o-* / --bs-* variables,
   with a matching dark scheme for web_dark_mode
 * Multiple theme presets
-* Renames the system bot (OdooBot) to Nexi
 
 Debranding (titles, login footer, database manager, mail) and hiding
 Enterprise-only apps/settings are left to dedicated modules.
@@ -43,7 +43,6 @@ This minimal version ensures compatibility and prevents modal/view issues.
         'security/ir.model.access.csv',
         
         'data/theme_config_data.xml',
-        'data/res_partner_data.xml',
         
         'views/layout.xml',
     ],
@@ -72,11 +71,20 @@ This minimal version ensures compatibility and prevents modal/view issues.
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.scss',
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.xml',
 
+            # App tabs above the navbar
+            'nexidoo_complete_theme/static/src/components/app_tabs/app_tabs_service.js',
+            'nexidoo_complete_theme/static/src/components/app_tabs/app_tabs.js',
+            'nexidoo_complete_theme/static/src/components/app_tabs/app_tabs.xml',
+            'nexidoo_complete_theme/static/src/components/app_tabs/app_tabs.scss',
+
             # Theme service and systray picker
             'nexidoo_complete_theme/static/src/js/theme_service.js',
             'nexidoo_complete_theme/static/src/js/systray_theme_menu.js',
             'nexidoo_complete_theme/static/src/xml/systray_ext.xml',
             'nexidoo_complete_theme/static/src/scss/theme_menu.scss',
+        ],
+        'web.assets_tests': [
+            'nexidoo_complete_theme/static/tests/tours/app_tabs_tour.js',
         ],
         # Dark scheme (web_dark_mode or any module serving web.assets_web_dark)
         'web.assets_web_dark': [
@@ -91,6 +99,5 @@ This minimal version ensures compatibility and prevents modal/view issues.
     'installable': True,
     'application': True,
     'auto_install': False,
-    'post_init_hook': 'post_init_hook',
     'license': 'LGPL-3',
 }
