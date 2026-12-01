@@ -1,0 +1,204 @@
+// Apps overlay colour themes
+// ============================================================================
+// The only file with raw colours for the overlay. overlay.scss reads these
+// through var(--nx-*) and nothing else, so switching data-theme on the
+// overlay root swaps colours without moving a pixel.
+//
+//   --nx-surface / --nx-raised   page and raised surfaces (header, dialog)
+//   --nx-ink / --nx-muted        text; muted stays >= 4.5:1 on surface and card
+//   --nx-accent / --nx-accent2   accent text, links, headline gradient stops
+//   --nx-card / --nx-cardBd      tile plate and its border
+//   --nx-btn / --nx-btn-ink      primary button fill and its text
+//   --nx-glow                    one decorative glow per layout (or none)
+//   --nx-focus                   focus ring colour (3px)
+//   --nx-bw                      border weight (thicker in Signal)
+//
+// These names are scoped to the overlay; outside it --nx-accent, --nx-ink and
+// --nx-surface keep their meaning from tokens.scss.
+
+$-themed: ".nx-overlay";
+
+// Night (default): deep navy, cyan accent
+#{$-themed},
+#{$-themed}[data-theme="night"] {
+    color-scheme: dark;
+    --nx-surface: #0A1024;
+    --nx-raised: #111A36;
+    --nx-ink: #F8FAFC;
+    --nx-muted: #CBD5E1;
+    --nx-accent: #67E8F9;
+    --nx-accent2: #60A5FA;
+    --nx-card: rgba(255, 255, 255, .07);
+    --nx-card-hover: rgba(255, 255, 255, .12);
+    --nx-cardBd: rgba(255, 255, 255, .14);
+    --nx-input: #111A36;
+    --nx-btn: linear-gradient(90deg, #0E7490, #2563EB);
+    --nx-btn-ink: #FFFFFF;
+    --nx-btn-bd: transparent;
+    --nx-ghost-bd: rgba(255, 255, 255, .24);
+    --nx-glow: radial-gradient(600px 300px at 85% 0%, rgba(30, 58, 138, .9), transparent 70%);
+    --nx-headline: linear-gradient(90deg, #67E8F9, #60A5FA);
+    --nx-pill: rgba(103, 232, 249, .14);
+    --nx-pill-ink: #67E8F9;
+    --nx-current: #FFFFFF;
+    --nx-current-ink: #0A1024;
+    --nx-current-muted: #334155;
+    --nx-hint: rgba(103, 232, 249, .10);
+    --nx-drop: #67E8F9;
+    --nx-scrim: rgba(2, 6, 23, .72);
+    --nx-shadow: 0 24px 56px rgba(0, 0, 0, .55);
+    --nx-focus: #FFDD57;
+    --nx-bw: 1px;
+    --nx-link-deco: none;
+}
+
+// Paper: light, for daytime (auto 7:00-19:00)
+#{$-themed}[data-theme="paper"] {
+    color-scheme: light;
+    --nx-surface: #FFFFFF;
+    --nx-raised: #F8FAFC;
+    --nx-ink: #0A1024;
+    --nx-muted: #475569;
+    --nx-accent: #1D4ED8;
+    --nx-accent2: #2563EB;
+    --nx-card: #F1F5F9;
+    --nx-card-hover: #E2E8F0;
+    --nx-cardBd: #E2E8F0;
+    --nx-input: #FFFFFF;
+    --nx-btn: linear-gradient(90deg, #0E7490, #2563EB);
+    --nx-btn-ink: #FFFFFF;
+    --nx-btn-bd: transparent;
+    --nx-ghost-bd: #CBD5E1;
+    --nx-glow: radial-gradient(600px 300px at 85% 0%, #DBEAFE, transparent 70%);
+    --nx-headline: linear-gradient(90deg, #0891B2, #2563EB);
+    --nx-pill: #DBEAFE;
+    --nx-pill-ink: #1D4ED8;
+    --nx-current: #0A1024;
+    --nx-current-ink: #FFFFFF;
+    --nx-current-muted: #CBD5E1;
+    --nx-hint: #EFF6FF;
+    --nx-drop: #1D4ED8;
+    --nx-scrim: rgba(15, 23, 42, .45);
+    --nx-shadow: 0 24px 56px rgba(15, 23, 42, .18);
+    --nx-focus: #1D4ED8;
+    --nx-bw: 1px;
+    --nx-link-deco: none;
+}
+
+// Harbour: softer dark for long office days
+#{$-themed}[data-theme="harbour"] {
+    color-scheme: dark;
+    --nx-surface: #132157;
+    --nx-raised: #1A2C6B;
+    --nx-ink: #F1F5FF;
+    --nx-muted: #B9C4E8;
+    --nx-accent: #67E8F9;
+    --nx-accent2: #60A5FA;
+    --nx-card: rgba(255, 255, 255, .07);
+    --nx-card-hover: rgba(255, 255, 255, .12);
+    --nx-cardBd: rgba(255, 255, 255, .16);
+    --nx-input: #1A2C6B;
+    --nx-btn: linear-gradient(90deg, #0E7490, #1D4ED8);
+    --nx-btn-ink: #FFFFFF;
+    --nx-btn-bd: transparent;
+    --nx-ghost-bd: rgba(255, 255, 255, .26);
+    --nx-glow: radial-gradient(600px 300px at 0% 0%, rgba(103, 232, 249, .25), transparent 70%);
+    --nx-headline: linear-gradient(90deg, #67E8F9, #60A5FA);
+    --nx-pill: rgba(103, 232, 249, .14);
+    --nx-pill-ink: #67E8F9;
+    --nx-current: #FFFFFF;
+    --nx-current-ink: #132157;
+    --nx-current-muted: #334155;
+    --nx-hint: rgba(103, 232, 249, .10);
+    --nx-drop: #67E8F9;
+    --nx-scrim: rgba(7, 12, 36, .7);
+    --nx-shadow: 0 24px 56px rgba(0, 0, 0, .45);
+    --nx-focus: #FFDD57;
+    --nx-bw: 1px;
+    --nx-link-deco: none;
+}
+
+// Mist: calm light for kiosks and bright shops; no glow, no gradients
+#{$-themed}[data-theme="mist"] {
+    color-scheme: light;
+    --nx-surface: #EEF2F7;
+    --nx-raised: #FFFFFF;
+    --nx-ink: #0F1B3D;
+    --nx-muted: #5B6B8C;
+    --nx-accent: #0E7490;
+    --nx-accent2: #0E7490;
+    --nx-card: #FFFFFF;
+    --nx-card-hover: #F8FAFC;
+    --nx-cardBd: #D9E2EF;
+    --nx-input: #FFFFFF;
+    --nx-btn: #0E7490;
+    --nx-btn-ink: #FFFFFF;
+    --nx-btn-bd: transparent;
+    --nx-ghost-bd: #B6C3D6;
+    --nx-glow: none;
+    --nx-headline: linear-gradient(90deg, #0F1B3D, #0F1B3D);
+    --nx-pill: #E0F2F7;
+    --nx-pill-ink: #0B5F76;
+    --nx-current: #0F1B3D;
+    --nx-current-ink: #FFFFFF;
+    --nx-current-muted: #CBD5E1;
+    --nx-hint: #E0F2F7;
+    --nx-drop: #0E7490;
+    --nx-scrim: rgba(15, 27, 61, .4);
+    --nx-shadow: 0 24px 56px rgba(15, 27, 61, .16);
+    --nx-focus: #0E7490;
+    --nx-bw: 1px;
+    --nx-link-deco: none;
+}
+
+// Signal: maximum contrast (accessibility setting); thick borders, underlined links
+#{$-themed}[data-theme="signal"] {
+    color-scheme: dark;
+    --nx-surface: #000000;
+    --nx-raised: #111318;
+    --nx-ink: #FFFFFF;
+    --nx-muted: #E5E7EB;
+    --nx-accent: #67E8F9;
+    --nx-accent2: #67E8F9;
+    --nx-card: #111318;
+    --nx-card-hover: #1F2937;
+    --nx-cardBd: #67E8F9;
+    --nx-input: #000000;
+    --nx-btn: #000000;
+    --nx-btn-ink: #FFFFFF;
+    --nx-btn-bd: #67E8F9;
+    --nx-ghost-bd: #67E8F9;
+    --nx-glow: none;
+    --nx-headline: linear-gradient(90deg, #FFFFFF, #FFFFFF);
+    --nx-pill: #000000;
+    --nx-pill-ink: #67E8F9;
+    --nx-current: #FFFFFF;
+    --nx-current-ink: #000000;
+    --nx-current-muted: #1F2937;
+    --nx-hint: #000000;
+    --nx-drop: #FFDD57;
+    --nx-scrim: rgba(0, 0, 0, .85);
+    --nx-shadow: none;
+    --nx-focus: #67E8F9;
+    --nx-bw: 2px;
+    --nx-link-deco: underline;
+}
+
+// Type, radius and spacing from the brand book (same in every theme)
+#{$-themed} {
+    --nx-font-display: "Bricolage Grotesque", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --nx-font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --nx-r-input: 6px;
+    --nx-r-btn: 10px;
+    --nx-r-card: 14px;
+    --nx-r-pill: 999px;
+    --nx-s1: 4px;
+    --nx-s2: 8px;
+    --nx-s3: 12px;
+    --nx-s4: 16px;
+    --nx-s5: 24px;
+    --nx-s6: 32px;
+    --nx-s7: 48px;
+    --nx-tile-min: 141px;
+    --nx-gap: 10px;
+}

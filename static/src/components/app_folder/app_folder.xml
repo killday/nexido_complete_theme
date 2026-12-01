@@ -5,10 +5,12 @@
             t-att-class="className"
             role="button"
             tabindex="0"
-            t-att-aria-label="props.folder.name"
+            t-att-aria-label="label"
+            t-att-aria-roledescription="canDrag ? 'draggable folder' : false"
+            data-nx-tile=""
             t-on-click="onClick"
             t-on-keydown="onKeydown"
-            draggable="true"
+            t-att-draggable="canDrag ? 'true' : 'false'"
             t-on-dragstart="onDragStart"
             t-on-dragend="onDragEnd"
             t-att-data-folder-id="props.folder.id"
@@ -20,7 +22,7 @@
                         <img 
                             class="nexidoo-folder-preview-icon" 
                             t-att-src="getAppIcon(app)" 
-                            alt=""
+                            t-att-alt="app.name"
                             draggable="false"
                         />
                     </t>
@@ -32,6 +34,7 @@
             </div>
             <span class="nexidoo-folder-name" t-att-title="props.folder.name" aria-hidden="true">
                 <t t-out="props.folder.name" />
+                <span class="nexidoo-folder-count">(<t t-out="props.folder.app_ids.length"/>)</span>
             </span>
         </div>
     </t>

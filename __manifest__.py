@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Nexidoo Complete Theme',
-    'version': '18.0.1.4.0',
+    'version': '18.0.1.5.0',
     'category': 'Themes/Backend',
     'summary': 'Apps menu and per-user color theming',
     'description': """
@@ -11,7 +11,8 @@ Nexidoo Complete Theme for Odoo 18 - Minimal Version
 This module provides essential rebranding with minimal modifications:
 
 **Included Features:**
-* Apps menu (drawer/sidebar with drag-drop and folders)
+* Apps menu: overlay with search, recents, folders and grouped apps
+  (5 colour themes, Edit mode for drag-drop), or a sidebar
 * App tabs: each app opens in its own tab above the navbar; drag to reorder, search filters kept per tab
 * Per-user accent color theming: navbar, buttons, links, tabs, checkboxes,
   statusbar and focus rings, with text colors derived for contrast
@@ -70,6 +71,13 @@ This minimal version ensures compatibility and prevents modal/view issues.
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.js',
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.scss',
             'nexidoo_complete_theme/static/src/components/apps_menu/apps_menu.xml',
+
+            # Apps overlay (drawer mode): tokens per data-theme, then components
+            'nexidoo_complete_theme/static/src/components/apps_overlay/overlay_tokens.scss',
+            'nexidoo_complete_theme/static/src/components/apps_overlay/overlay.scss',
+            'nexidoo_complete_theme/static/src/components/apps_overlay/overlay_catalog.js',
+            'nexidoo_complete_theme/static/src/components/apps_overlay/overlay.js',
+            'nexidoo_complete_theme/static/src/components/apps_overlay/overlay.xml',
 
             # App tabs above the navbar
             'nexidoo_complete_theme/static/src/components/app_tabs/app_tabs_service.js',

@@ -10,7 +10,18 @@ export class AppFolder extends Component {
         onClick: Function,
         onDragStart: { type: Function, optional: true },
         onDragEnd: { type: Function, optional: true },
+        // Overlay: folders only drag in Edit mode. Left out, they always drag.
+        draggable: { type: Boolean, optional: true },
     };
+
+    get canDrag() {
+        return this.props.draggable ?? true;
+    }
+
+    get label() {
+        const count = this.props.folder.app_ids.length;
+        return `${this.props.folder.name} (${count})`;
+    }
 
     get className() {
         return "nexidoo-app-folder";
@@ -52,6 +63,10 @@ export class AppFolder extends Component {
     }
 
     onDragStart(ev) {
+        if (!this.canDrag) {
+            ev.preventDefault();
+            return;
+        }
         ev.dataTransfer.setData('text/plain', 'folder_' + this.props.folder.id);
         ev.dataTransfer.effectAllowed = 'move';
         ev.currentTarget.classList.add('dragging');

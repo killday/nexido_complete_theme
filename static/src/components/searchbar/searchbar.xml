@@ -2,30 +2,39 @@
 <templates>
     <t t-name="nexidoo_complete_theme.AppsMenuSearchBar">
         <div class="nexidoo-search-container">
-            <div class="nexidoo-search-wrapper">
-                <i class="oi oi-search nexidoo-search-icon" aria-hidden="true"/>
-                <input
-                    type="search"
-                    class="nexidoo-search-input"
-                    placeholder="Search apps and menus"
-                    aria-label="Search apps and menus"
-                    t-model="state.searchValue"
-                    t-on-input="onInput"
-                    t-on-keydown="onKeydown"
-                    t-ref="searchInput"
-                    autocomplete="off"
-                />
-                <button
-                    t-if="state.searchValue"
-                    class="nexidoo-search-clear"
-                    t-on-click="clear"
-                    type="button"
-                    title="Clear search"
-                    aria-label="Clear search"
-                >
-                    <i class="oi oi-close" aria-hidden="true"/>
-                </button>
+            <div class="nexidoo-search-row">
+                <div class="nexidoo-search-wrapper">
+                    <i class="oi oi-search nexidoo-search-icon" aria-hidden="true"/>
+                    <input
+                        type="search"
+                        class="nexidoo-search-input"
+                        placeholder="Search apps and menus"
+                        aria-label="Search apps and menus"
+                        t-model="state.searchValue"
+                        t-on-input="onInput"
+                        t-on-keydown="onKeydown"
+                        t-ref="searchInput"
+                        autocomplete="off"
+                    />
+                    <button
+                        t-if="state.searchValue"
+                        class="nexidoo-search-clear"
+                        t-on-click="clear"
+                        type="button"
+                        title="Clear search"
+                        aria-label="Clear search"
+                    >
+                        <i class="oi oi-close" aria-hidden="true"/>
+                    </button>
+                </div>
+                <t t-slot="meta"/>
             </div>
+
+            <p t-if="props.extraCount !== undefined" class="nexidoo-search-count" role="status" aria-live="polite">
+                <t t-if="state.hasResults and resultCount">
+                    <t t-esc="resultCount"/> <t t-if="resultCount === 1">result</t><t t-else="">results</t> for “<t t-esc="state.searchValue"/>”
+                </t>
+            </p>
 
             <!-- Search Results -->
             <div t-if="state.hasResults and hasItemsToDisplay" class="nexidoo-search-results" t-ref="searchItems">
@@ -79,8 +88,11 @@
                 </div>
             </div>
 
-            <div t-if="state.hasResults and totalItemsCount === 0" class="nexidoo-search-no-results">
-                <p>Nothing matches “<t t-esc="state.searchValue"/>”.</p>
+            <div t-if="state.hasResults and resultCount === 0" class="nexidoo-search-no-results">
+                <p>
+                    No apps for “<t t-esc="state.searchValue"/>” —
+                    <button type="button" class="btn btn-link nexidoo-search-no-results__clear" t-on-click="clear">Clear</button>
+                </p>
             </div>
         </div>
     </t>

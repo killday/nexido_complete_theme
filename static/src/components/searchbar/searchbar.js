@@ -17,6 +17,9 @@ export class AppsMenuSearchBar extends Component {
         apps: Array,
         allApps: { type: Array, optional: true },
         onSearch: Function,
+        // Overlay: matches it shows itself (folders), counted in "N results"
+        extraCount: { type: Number, optional: true },
+        slots: { type: Object, optional: true },
     };
 
     setup() {
@@ -108,6 +111,11 @@ export class AppsMenuSearchBar extends Component {
      */
     get hasItemsToDisplay() {
         return this.totalItemsCount > 0;
+    }
+
+    /** Everything the query matched, including what the parent shows (folders) */
+    get resultCount() {
+        return this.totalItemsCount + (this.props.extraCount || 0);
     }
 
     /**

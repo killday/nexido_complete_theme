@@ -1,0 +1,813 @@
+// Apps overlay (drawer mode of the apps menu)
+// ============================================================================
+// Colours only through var(--nx-*) from overlay_tokens.scss: no raw colours in
+// this file, so every theme is a token swap. Borders are inset box-shadows and
+// edit-mode dashes are outlines, so Signal's thicker borders move nothing.
+
+$-z: $zindex-offcanvas;
+$-folder-z: $zindex-offcanvas + 5;
+// Bottom edge of the header: navbar plus the app tabs strip above it
+$-header-bottom: calc(var(--o-navbar-height) + var(--nx-app-tabs-height, 0px));
+
+@mixin nx-border($color: var(--nx-cardBd)) {
+    box-shadow: inset 0 0 0 var(--nx-bw) #{$color};
+}
+
+@mixin nx-label {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+// = Shell
+// ----------------------------------------------------------------------------
+.nx-overlay {
+    position: fixed;
+    inset: #{$-header-bottom} 0 0 0;
+    z-index: $-z;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--nx-surface);
+    color: var(--nx-ink);
+    font-family: var(--nx-font-body);
+    font-size: 16px;
+    line-height: 24px;
+    animation: nx-overlay-in 180ms var(--nx-ease);
+
+    .nx-glow {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 320px;
+        background: var(--nx-glow);
+        pointer-events: none;
+    }
+
+    .nexidoo-drawer-inner {
+        position: relative;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: var(--nx-s5) var(--nx-s5) calc(var(--nx-s5) + env(safe-area-inset-bottom, 0px));
+    }
+
+    // One focus style everywhere: 3px ring in the theme's focus colour
+    :focus-visible,
+    .nexidoo-app-menu-item__link:focus-visible,
+    .nexidoo-app-folder:focus-visible {
+        outline: 3px solid var(--nx-focus);
+        outline-offset: 2px;
+    }
+
+    kbd {
+        display: inline-block;
+        min-width: 1.5em;
+        padding: 0 var(--nx-s1);
+        border-radius: var(--nx-r-input);
+        background: var(--nx-card);
+        @include nx-border;
+        color: var(--nx-ink);
+        font: 600 12px/18px var(--nx-font-body);
+        text-align: center;
+    }
+}
+
+@keyframes nx-overlay-in {
+    from { opacity: 0; transform: translateY(-6px); }
+}
+
+// = Buttons and links
+// ----------------------------------------------------------------------------
+.nx-overlay {
+    .nx-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--nx-s2);
+        min-height: 40px;
+        padding: 0 var(--nx-s4);
+        border: 0;
+        border-radius: var(--nx-r-btn);
+        font: 600 14px/20px var(--nx-font-body);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: filter var(--nx-duration) var(--nx-ease), background-color var(--nx-duration) var(--nx-ease);
+    }
+
+    .nx-btn--primary {
+        background: var(--nx-btn);
+        @include nx-border(var(--nx-btn-bd));
+        color: var(--nx-btn-ink);
+
+        &:hover {
+            filter: brightness(1.1);
+        }
+    }
+
+    .nx-btn--ghost {
+        background: transparent;
+        @include nx-border(var(--nx-ghost-bd));
+        color: var(--nx-ink);
+
+        &:hover, &[aria-pressed="true"] {
+            background: var(--nx-card-hover);
+        }
+    }
+
+    .nx-btn--sm {
+        min-height: 32px;
+        padding: 0 var(--nx-s3);
+    }
+
+    .nx-icon-btn {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--nx-r-btn);
+        background: transparent;
+        color: var(--nx-ink);
+        font-size: 18px;
+
+        &:hover {
+            background: var(--nx-card-hover);
+        }
+    }
+
+    .nx-link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--nx-accent);
+        font: inherit;
+        font-weight: 600;
+        text-decoration: var(--nx-link-deco);
+        text-underline-offset: 3px;
+        cursor: pointer;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+// = Header
+// ----------------------------------------------------------------------------
+.nx-overlay {
+    .nexidoo-drawer-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--nx-s3) var(--nx-s4);
+        margin-bottom: var(--nx-s5);
+    }
+
+    .nx-back {
+        max-width: 100%;
+
+        span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    }
+
+    .nx-titlebar {
+        display: flex;
+        flex: 1 1 240px;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--nx-s1) var(--nx-s3);
+        min-width: 0;
+    }
+
+    .nexidoo-drawer-title {
+        margin: 0;
+        background: var(--nx-headline);
+        background-clip: text;
+        color: transparent;
+        font: 800 30px/36px var(--nx-font-display);
+        letter-spacing: -.02em;
+        -webkit-background-clip: text;
+
+        // Forced colours (Windows high contrast) drop backgrounds: keep the text
+        @media (forced-colors: active) {
+            color: CanvasText;
+        }
+    }
+
+    .nx-breadcrumb ol {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0;
+        padding: 0;
+        color: var(--nx-muted);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        list-style: none;
+
+        li + li::before {
+            content: "›";
+            padding: 0 var(--nx-s2);
+        }
+
+        [aria-current="page"] {
+            color: var(--nx-ink);
+        }
+    }
+
+    .nexidoo-drawer-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--nx-s2);
+        margin-left: auto;
+    }
+
+    .nx-hint {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--nx-s2) var(--nx-s3);
+        margin-bottom: var(--nx-s4);
+        padding: var(--nx-s2) var(--nx-s3);
+        border-radius: var(--nx-r-btn);
+        background: var(--nx-hint);
+        outline: var(--nx-bw) dashed var(--nx-accent);
+        outline-offset: calc(var(--nx-bw) * -1);
+        color: var(--nx-ink);
+        font-size: 14px;
+        line-height: 20px;
+
+        span {
+            flex: 1;
+        }
+    }
+}
+
+// = Search
+// ----------------------------------------------------------------------------
+.nx-overlay {
+    .nexidoo-search-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--nx-s2) var(--nx-s4);
+    }
+
+    .nexidoo-search-wrapper {
+        flex: 1 1 320px;
+    }
+
+    .nexidoo-search-icon {
+        color: var(--nx-muted);
+    }
+
+    .nexidoo-search-input {
+        height: 48px;
+        border: 0;
+        border-radius: var(--nx-r-input);
+        background: var(--nx-input);
+        @include nx-border;
+        color: var(--nx-ink);
+        font: 400 16px/24px var(--nx-font-body);
+
+        &::placeholder {
+            color: var(--nx-muted);
+        }
+
+        &:focus {
+            @include nx-border;
+            outline: 3px solid var(--nx-focus);
+            outline-offset: 2px;
+        }
+    }
+
+    .nexidoo-search-clear {
+        color: var(--nx-muted);
+
+        &:hover {
+            background: var(--nx-card-hover);
+            color: var(--nx-ink);
+        }
+    }
+
+    .nx-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--nx-s2) var(--nx-s4);
+        margin: 0;
+        color: var(--nx-muted);
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    .nx-meta__keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--nx-s3);
+        padding-left: var(--nx-s4);
+        box-shadow: inset var(--nx-bw) 0 0 var(--nx-cardBd);
+    }
+
+    .nexidoo-search-count {
+        min-height: 20px;
+        margin: var(--nx-s2) 0 0;
+        color: var(--nx-muted);
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .nexidoo-search-results {
+        max-height: none;
+        margin-top: var(--nx-s3);
+        padding: var(--nx-s2);
+        border: 0;
+        border-radius: var(--nx-r-card);
+        background: var(--nx-raised);
+        @include nx-border;
+    }
+
+    .nexidoo-search-section-title {
+        @include nx-label;
+        color: var(--nx-muted);
+    }
+
+    .search-item__link {
+        min-height: 44px;
+        border-radius: var(--nx-r-btn);
+        color: var(--nx-ink);
+
+        &:hover {
+            background: var(--nx-card-hover);
+            color: var(--nx-ink);
+        }
+    }
+
+    .highlight > .search-item__link {
+        background: var(--nx-pill);
+        box-shadow: inset 3px 0 0 var(--nx-accent);
+        color: var(--nx-ink);
+    }
+
+    .search-item__app {
+        color: var(--nx-muted);
+    }
+
+    .nexidoo-search-no-results {
+        color: var(--nx-muted);
+
+        .nexidoo-search-no-results__clear {
+            padding: 0;
+            border: 0;
+            color: var(--nx-accent);
+            font-weight: 600;
+            text-decoration: var(--nx-link-deco);
+            vertical-align: baseline;
+        }
+    }
+}
+
+// = Sections, groups, grid
+// ----------------------------------------------------------------------------
+.nx-overlay {
+    .nx-section {
+        margin-top: var(--nx-s5);
+    }
+
+    .nx-section__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--nx-s3);
+        margin-bottom: var(--nx-s3);
+        font-size: 14px;
+    }
+
+    .nx-label {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--nx-s2);
+        margin: 0;
+        padding: var(--nx-s1) var(--nx-s3);
+        border-radius: var(--nx-r-pill);
+        background: var(--nx-pill);
+        @include nx-border(var(--nx-btn-bd));
+        color: var(--nx-pill-ink);
+        font-family: var(--nx-font-body);
+        @include nx-label;
+    }
+
+    .nx-label__count {
+        opacity: .85;
+    }
+
+    .nx-group + .nx-group {
+        margin-top: var(--nx-s4);
+    }
+
+    .nx-group__label {
+        display: flex;
+        align-items: center;
+        gap: var(--nx-s2);
+        margin: 0 0 var(--nx-s2);
+        color: var(--nx-muted);
+        font-family: var(--nx-font-body);
+        @include nx-label;
+
+        &::after {
+            content: "";
+            flex: 1;
+            height: var(--nx-bw);
+            background: var(--nx-cardBd);
+        }
+
+        .nx-label__count {
+            font-weight: 500;
+        }
+    }
+
+    .nx-group__collapsed {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--nx-s2);
+        margin: 0;
+        padding: var(--nx-s3) var(--nx-s4);
+        border-radius: var(--nx-r-card);
+        background: var(--nx-card);
+        @include nx-border;
+        color: var(--nx-muted);
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    // 3 columns on phones, 4 from 700px, 6 from 1000px; 141px minimum tiles
+    // where they fit (three of them do not fit a 380px phone)
+    .nx-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--nx-gap);
+
+        @media (min-width: 700px) {
+            grid-template-columns: repeat(4, minmax(var(--nx-tile-min), 1fr));
+        }
+
+        @media (min-width: 1000px) {
+            grid-template-columns: repeat(6, minmax(var(--nx-tile-min), 1fr));
+        }
+    }
+}
+
+// = Tiles: apps, folders, new folder
+// ----------------------------------------------------------------------------
+.nx-overlay {
+    .nexidoo-app-menu-item {
+        border-radius: var(--nx-r-card);
+
+        &.dragging {
+            opacity: .45;
+        }
+    }
+
+    .nexidoo-app-menu-item__link,
+    .nexidoo-app-folder,
+    .nx-new-folder {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: var(--nx-s2);
+        height: 100%;
+        min-height: 120px;
+        padding: var(--nx-s4) var(--nx-s2) var(--nx-s3);
+        border: 0;
+        border-radius: var(--nx-r-card);
+        background: var(--nx-card);
+        @include nx-border;
+        color: var(--nx-ink);
+        text-align: center;
+        text-decoration: none;
+
+        &:hover {
+            background: var(--nx-card-hover);
+            @include nx-border;
+            color: var(--nx-ink);
+        }
+    }
+
+    .nexidoo-app-menu-item__icon,
+    .nexidoo-folder-preview {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        box-shadow: none;
+    }
+
+    .nexidoo-app-menu-item__name,
+    .nexidoo-folder-name {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    .nexidoo-app-menu-item__caption {
+        color: var(--nx-muted);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    // The old underline marker is replaced by the Current pill
+    .nexidoo-app-menu-item__active {
+        display: none;
+    }
+
+    // Current app: white (inverted) pill with a "Current" badge
+    .is-current .nexidoo-app-menu-item__link {
+        &, &:hover {
+            background: var(--nx-current);
+            box-shadow: none;
+            color: var(--nx-current-ink);
+        }
+
+        .nexidoo-app-menu-item__caption {
+            padding: 0 var(--nx-s2);
+            border-radius: var(--nx-r-pill);
+            background: var(--nx-current-ink);
+            color: var(--nx-current);
+            font-weight: 600;
+        }
+    }
+
+    .nexidoo-folder-drop-zone {
+        border-radius: var(--nx-r-card);
+    }
+
+    .nexidoo-folder-preview {
+        padding: 6px;
+        border: 0;
+        background: var(--nx-pill);
+    }
+
+    .nexidoo-folder-preview-empty {
+        background: var(--nx-cardBd);
+        opacity: 1;
+    }
+
+    .nexidoo-folder-count {
+        margin-left: var(--nx-s1);
+        color: var(--nx-muted);
+    }
+
+    .nx-new-folder {
+        background: transparent;
+        box-shadow: none;
+        outline: var(--nx-bw) dashed var(--nx-ghost-bd);
+        outline-offset: calc(var(--nx-bw) * -1);
+        color: var(--nx-accent);
+        font: 600 14px/20px var(--nx-font-body);
+        cursor: pointer;
+
+        &:hover {
+            box-shadow: none;
+        }
+    }
+
+    .nx-new-folder__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: var(--nx-r-pill);
+        background: var(--nx-pill);
+        color: var(--nx-pill-ink);
+    }
+
+    .nx-new-folder--form {
+        justify-content: center;
+        cursor: default;
+    }
+
+    .nx-input, .nx-select {
+        width: 100%;
+        height: 40px;
+        padding: 0 var(--nx-s3);
+        border: 0;
+        border-radius: var(--nx-r-input);
+        background: var(--nx-input);
+        @include nx-border;
+        color: var(--nx-ink);
+        font: 400 14px/20px var(--nx-font-body);
+    }
+
+    .nx-select {
+        width: auto;
+        height: 36px;
+    }
+}
+
+// = Edit mode (body.editing + .is-editing): dashed tiles, drop feedback
+// ----------------------------------------------------------------------------
+.nx-overlay.is-editing {
+    .nexidoo-app-menu-item[draggable="true"] .nexidoo-app-menu-item__link,
+    .nexidoo-app-folder[draggable="true"] {
+        outline: var(--nx-bw) dashed var(--nx-muted);
+        outline-offset: -5px;
+        cursor: grab;
+
+        &:focus-visible {
+            outline: 3px solid var(--nx-focus);
+            outline-offset: 2px;
+        }
+    }
+
+    .nx-drop-before .nexidoo-app-menu-item__link,
+    .nx-drop-before.nexidoo-folder-app-wrapper .nexidoo-app-menu-item__link {
+        box-shadow: inset 4px 0 0 var(--nx-drop);
+    }
+
+    .nx-drop-after .nexidoo-app-menu-item__link {
+        box-shadow: inset -4px 0 0 var(--nx-drop);
+    }
+
+    .nx-drop-folder .nexidoo-app-menu-item__link,
+    .nx-drop-folder .nexidoo-app-folder {
+        background: var(--nx-hint);
+        box-shadow: inset 0 0 0 3px var(--nx-drop);
+    }
+}
+
+// = Footer
+// ----------------------------------------------------------------------------
+.nx-overlay .nx-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--nx-s3) var(--nx-s5);
+    margin-top: var(--nx-s6);
+    padding-top: var(--nx-s4);
+    box-shadow: inset 0 var(--nx-bw) 0 var(--nx-cardBd);
+    color: var(--nx-muted);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+
+    p {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--nx-s2);
+        margin: 0;
+    }
+
+    strong {
+        color: var(--nx-ink);
+    }
+
+    .nx-theme-picker {
+        display: flex;
+        align-items: center;
+        gap: var(--nx-s2);
+        margin: 0;
+    }
+}
+
+// = Folder dialog (inside the overlay, so it shares the theme)
+// ----------------------------------------------------------------------------
+.nx-overlay {
+    .nexidoo-folder-modal {
+        position: fixed;
+        inset: 0;
+        z-index: $-folder-z;
+        display: grid;
+        place-items: center;
+        padding: var(--nx-s4);
+    }
+
+    .nexidoo-folder-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: var(--nx-scrim);
+        animation: nx-fade-in 160ms var(--nx-ease);
+    }
+
+    .nexidoo-folder-modal-content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 560px;
+        max-height: 80vh;
+        border: 0;
+        border-radius: var(--nx-r-card);
+        background: var(--nx-raised);
+        box-shadow: inset 0 0 0 var(--nx-bw) var(--nx-cardBd), var(--nx-shadow);
+        color: var(--nx-ink);
+        animation: nx-overlay-in 180ms var(--nx-ease);
+    }
+
+    .nexidoo-folder-modal-header {
+        display: flex;
+        align-items: center;
+        gap: var(--nx-s2);
+        padding: var(--nx-s4) var(--nx-s4) var(--nx-s2) var(--nx-s5);
+
+        h2 {
+            flex: 1;
+            margin: 0;
+            color: var(--nx-ink);
+            font: 700 22px/28px var(--nx-font-display);
+            letter-spacing: -.02em;
+        }
+
+        .nx-folder-name-input {
+            flex: 1;
+        }
+    }
+
+    .nexidoo-folder-modal-body {
+        overflow-y: auto;
+        padding: var(--nx-s2) var(--nx-s5) var(--nx-s5);
+    }
+
+    .nx-grid--folder {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .nexidoo-folder-app-wrapper {
+        position: relative;
+
+        &.dragging {
+            opacity: .45;
+        }
+    }
+
+    .nexidoo-folder-app-remove {
+        top: var(--nx-s1);
+        right: var(--nx-s1);
+        width: 28px;
+        height: 28px;
+        border: 0;
+        background: var(--nx-raised);
+        @include nx-border;
+        color: var(--nx-ink);
+        opacity: 1;
+    }
+
+    .nexidoo-folder-empty {
+        margin: 0;
+        padding: var(--nx-s5);
+        color: var(--nx-muted);
+        text-align: center;
+    }
+}
+
+@keyframes nx-fade-in {
+    from { opacity: 0; }
+}
+
+// = Small screens and motion
+// ----------------------------------------------------------------------------
+@media (max-width: 699.98px) {
+    .nx-overlay {
+        .nexidoo-drawer-inner {
+            padding-inline: var(--nx-s4);
+        }
+
+        .nexidoo-drawer-title {
+            font-size: 24px;
+            line-height: 30px;
+        }
+
+        .nx-meta__keys {
+            display: none;
+        }
+
+        .nexidoo-app-menu-item__link,
+        .nexidoo-app-folder,
+        .nx-new-folder {
+            min-height: 108px;
+            padding-inline: var(--nx-s1);
+        }
+
+        .nexidoo-app-menu-item__name,
+        .nexidoo-folder-name {
+            font-size: 13px;
+            line-height: 18px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nx-overlay,
+    .nx-overlay .nexidoo-folder-modal-backdrop,
+    .nx-overlay .nexidoo-folder-modal-content {
+        animation: none;
+    }
+}

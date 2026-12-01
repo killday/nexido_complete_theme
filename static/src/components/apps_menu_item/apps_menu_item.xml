@@ -3,7 +3,7 @@
     <t t-name="nexidoo_complete_theme.AppMenuItem">
         <div
             t-att-class="className"
-            t-att-draggable="props.disableDrag ? 'false' : 'true'"
+            t-att-draggable="canDrag ? 'true' : 'false'"
             t-on-dragstart.stop="onDragStart"
             t-on-dragend="onDragEnd"
             t-on-dragover.prevent.stop="onDragOver"
@@ -16,20 +16,23 @@
                 t-att-data-menu-xmlid="props.app.xmlid"
                 t-att-href="props.href"
                 t-att-aria-current="isActive ? 'page' : false"
+                t-att-aria-roledescription="canDrag ? 'draggable app' : false"
                 draggable="false"
+                data-nx-tile=""
                 t-on-click.prevent.stop="onClick"
             >
                 <span class="nexidoo-app-item-wrapper">
                     <img
                         class="nexidoo-app-menu-item__icon"
                         draggable="false"
-                        alt=""
+                        t-att-alt="props.app.name"
                         t-att-src="webIconData"
                     />
                 </span>
                 <span class="nexidoo-app-menu-item__name" t-att-title="props.app.name">
                     <t t-out="props.app.name" />
                 </span>
+                <span t-if="props.caption" class="nexidoo-app-menu-item__caption" t-out="props.caption"/>
                 <span t-if="isActive" class="nexidoo-app-menu-item__active" aria-hidden="true"/>
             </a>
         </div>
