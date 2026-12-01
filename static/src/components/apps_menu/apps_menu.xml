@@ -36,7 +36,8 @@
             <t t-if="state.open and isSidebar">
                 <div class="nexidoo-sidebar-backdrop" t-on-click="close"/>
                 <div class="nexidoo-app-menu-container nexidoo-sidebar-mode"
-                     role="dialog" aria-modal="true" aria-labelledby="nexidoo_sidebar_title">
+                     role="dialog" aria-modal="true" aria-labelledby="nexidoo_sidebar_title"
+                     t-ref="sidebar" t-on-keydown="onSidebarKeydown">
                     <div class="nexidoo-sidebar-header">
                         <h2 id="nexidoo_sidebar_title" class="nexidoo-sidebar-title">Apps</h2>
                         <button type="button" class="btn btn-link nexidoo-icon-btn" title="Close" aria-label="Close"
@@ -52,7 +53,11 @@
 
                     <div t-if="!state.searching" class="nexidoo-apps-list">
                         <t t-foreach="state.filteredApps" t-as="app" t-key="app.id">
-                            <div class="nexidoo-sidebar-app-item-wrapper" t-on-mouseenter="(ev) => this.onAppHover(app.id, ev)" t-on-mouseleave="(ev) => this.onAppUnhover(ev)">
+                            <t t-set="withSubmenus" t-value="hasSubmenus(app)"/>
+                            <div class="nexidoo-sidebar-app-item-wrapper"
+                                 t-att-class="{ 'has-submenu': withSubmenus }"
+                                 t-on-mouseenter="(ev) => withSubmenus and this.onAppHover(app.id, ev)"
+                                 t-on-mouseleave="(ev) => this.onAppUnhover(ev)">
                                 <AppMenuItem
                                     app="app"
                                     currentApp="currentApp"
@@ -66,8 +71,23 @@
                                     onDrop.bind="(a, ev) => this.onDrop({type: 'app', data: a}, ev)"
                                 />
 
-                                <!-- Submenu flyout on hover -->
-                                <div t-if="state.hoverApp === app.id and hasSubmenus(app)" class="nexidoo-sidebar-submenu" t-att-style="submenuStyle" t-on-mouseenter="(ev) => this.onSubmenuEnter(ev)" t-on-mouseleave="(ev) => this.onSubmenuLeave(ev)">
+                                <!-- Opens the flyout by click, tap or keyboard (hover opens it too) -->
+                                <button t-if="withSubmenus" type="button"
+                                        class="nexidoo-sidebar-submenu-toggle"
+                                        t-att-aria-expanded="state.hoverApp === app.id ? 'true' : 'false'"
+                                        t-att-aria-controls="'nexidoo_submenu_' + app.id"
+                                        t-att-aria-label="app.name + ' menus'"
+                                        t-att-title="app.name + ' menus'"
+                                        t-on-click.stop="(ev) => this.toggleSubmenu(app.id, ev)">
+                                    <i class="oi oi-chevron-right" aria-hidden="true"/>
+                                </button>
+
+                                <!-- Submenu flyout -->
+                                <div t-if="state.hoverApp === app.id and withSubmenus" class="nexidoo-sidebar-submenu"
+                                     t-att-id="'nexidoo_submenu_' + app.id"
+                                     t-att-style="submenuStyle"
+                                     t-on-mouseenter="(ev) => this.onSubmenuEnter(ev)"
+                                     t-on-mouseleave="(ev) => this.onSubmenuLeave(ev)">
                                     <t t-foreach="getFirstLevelSubmenus(app)" t-as="submenu" t-key="submenu.id">
                                         <a
                                             class="nexidoo-sidebar-submenu-item"

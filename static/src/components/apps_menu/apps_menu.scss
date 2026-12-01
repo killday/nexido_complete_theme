@@ -129,6 +129,43 @@ body.o_apps_menu_opened {
 
     .nexidoo-sidebar-app-item-wrapper {
         position: relative;
+
+        // Room for the submenu chevron
+        &.has-submenu .nexidoo-app-menu-item__link {
+            padding-right: 2.5rem;
+        }
+    }
+
+    // Opens the app's menus (flyout) by click, tap or keyboard; rtlcss
+    // moves it to the left in right-to-left languages
+    .nexidoo-sidebar-submenu-toggle {
+        position: absolute;
+        top: 50%;
+        right: .375rem;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        padding: 0;
+        border: 0;
+        border-radius: var(--nx-radius);
+        background: transparent;
+        color: var(--nx-drawer-muted);
+        transform: translateY(-50%);
+        transition: background-color var(--nx-duration) var(--nx-ease), color var(--nx-duration) var(--nx-ease);
+
+        &:hover, &[aria-expanded="true"] {
+            background: var(--nx-drawer-hover);
+            color: var(--nx-drawer-fg);
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+            color: var(--nx-drawer-fg);
+        }
     }
 
     // Rows instead of tiles
@@ -304,4 +341,9 @@ body.o_apps_menu_opened {
     .nexidoo-sidebar-mode, .nexidoo-sidebar-backdrop, .nexidoo-sidebar-submenu {
         animation: none;
     }
+}
+
+// The chevron points towards the flyout, which opens on the left in RTL
+.o_rtl .nexidoo-sidebar-submenu-toggle .oi {
+    transform: scaleX(-1);
 }

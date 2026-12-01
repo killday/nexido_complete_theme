@@ -17,6 +17,9 @@ import { AppsMenuSearchBar } from "@nexidoo_complete_theme/components/searchbar/
 import { AppsOverlay } from "@nexidoo_complete_theme/components/apps_overlay/overlay";
 import { pushRecent } from "@nexidoo_complete_theme/components/apps_overlay/overlay_catalog";
 import { user } from "@web/core/user";
+import { session } from "@web/session";
+import { localization } from "@web/core/l10n/localization";
+import { trapFocus } from "@nexidoo_complete_theme/components/apps_menu_tools";
 
 // Patch WebClient to handle apps menu state
 patch(WebClient.prototype, {
@@ -51,17 +54,28 @@ export class AppsMenu extends Component {
         this.themeService = useService("nexidoo_theme");
         this.themeState = useState(this.themeService.state);
         this.buttonRef = useRef("button");
-        
+        this.sidebarRef = useRef("sidebar");
+
         onWillStart(async () => {
-            await this._loadAppPositions();
+            // The page ships the positions (see ir_http.session_info), so the
+            // navbar doesn't wait on a request; older pages fall back to one
+            const shipped = session.nexidoo_app_positions;
+            if (shipped) {
+                this.appPositions = shipped;
+                this.state.appPositions = shipped;
+            } else {
+                await this._loadAppPositions();
+            }
             this.state.filteredApps = this.allAppsSorted;
         });
         
         // Recently used apps for the overlay, whichever way the app was opened
         onMounted(() => this._recordRecent());
         useBus(this.env.bus, "MENUS:APP-CHANGED", () => this._recordRecent());
-        // submenu inline style holder
+        // submenu inline style holder; pinned = opened by click/tap/keyboard,
+        // so leaving it with the pointer doesn't close it
         this._submenuStyle = null;
+        this._submenuPinned = false;
         // submenu close timer
         this._submenuCloseTimer = null;
         
@@ -72,7 +86,7 @@ export class AppsMenu extends Component {
         // Escape closes the sidebar; the search field only keeps it while it
         // still has text to clear (see AppsMenuSearchBar). The overlay
         // registers its own Escape (an open name field first, then itself).
-        useHotkey("escape", () => this.close(), {
+        useHotkey("escape", () => (this.state.hoverApp ? this.closeSubmenu() : this.close()), {
             bypassEditableProtection: true,
             isAvailable: () => this.state.open && this.isSidebar,
         });
@@ -90,55 +104,99 @@ export class AppsMenu extends Component {
     }
 
     onAppHover(appId, ev) {
-        // clear any pending close timer
-        if (this._submenuCloseTimer) {
-            clearTimeout(this._submenuCloseTimer);
-            this._submenuCloseTimer = null;
+        this._clearSubmenuTimer();
+        if (this.state.hoverApp !== appId) {
+            this._submenuPinned = false;
         }
+        this._placeSubmenu(ev.currentTarget);
         this.state.hoverApp = appId;
-        try {
-            const rect = ev.currentTarget.getBoundingClientRect();
-            // position submenu to the right of the hovered element
-            this._submenuStyle = { top: Math.max(8, Math.floor(rect.top)) + 'px', left: Math.floor(rect.right + 8) + 'px' };
-        } catch (e) {
-            this._submenuStyle = null;
-        }
     }
 
     onAppUnhover() {
-        // delay closing so the user can move pointer to submenu
-        if (this._submenuCloseTimer) {
-            clearTimeout(this._submenuCloseTimer);
-        }
-        this._submenuCloseTimer = setTimeout(() => {
-            this.state.hoverApp = null;
-            this._submenuStyle = null;
-            this._submenuCloseTimer = null;
-        }, 260);
+        // delay closing so the user can move the pointer to the submenu
+        this._scheduleSubmenuClose();
     }
 
-    onSubmenuEnter(ev) {
+    onSubmenuEnter() {
+        this._clearSubmenuTimer();
+    }
+
+    onSubmenuLeave() {
+        this._scheduleSubmenuClose();
+    }
+
+    /** The chevron next to an app: opens the flyout for touch and keyboard users */
+    toggleSubmenu(appId, ev) {
+        this._clearSubmenuTimer();
+        if (this.state.hoverApp === appId && this._submenuPinned) {
+            this.closeSubmenu();
+            return;
+        }
+        // A tap fires mouseenter first: that opened it unpinned, so pin it
+        this._placeSubmenu(ev.currentTarget.closest(".nexidoo-sidebar-app-item-wrapper"));
+        this._submenuPinned = true;
+        this.state.hoverApp = appId;
+    }
+
+    /** Close the flyout and give focus back to its chevron if focus was inside */
+    closeSubmenu() {
+        const appId = this.state.hoverApp;
+        this._clearSubmenuTimer();
+        this.state.hoverApp = null;
+        this._submenuStyle = null;
+        this._submenuPinned = false;
+        const sidebar = this.sidebarRef.el;
+        if (sidebar && appId && sidebar.contains(document.activeElement)) {
+            sidebar.querySelector(`[aria-controls="nexidoo_submenu_${appId}"]`)?.focus();
+        }
+    }
+
+    _placeSubmenu(anchor) {
+        if (!anchor) {
+            this._submenuStyle = null;
+            return;
+        }
+        // Beside the app, on the side away from the sidebar (right in LTR, left in RTL)
+        const rect = anchor.getBoundingClientRect();
+        const top = Math.max(8, Math.floor(rect.top));
+        this._submenuStyle =
+            localization.direction === "rtl"
+                ? { top, right: Math.floor(window.innerWidth - rect.left + 8) }
+                : { top, left: Math.floor(rect.right + 8) };
+    }
+
+    _clearSubmenuTimer() {
         if (this._submenuCloseTimer) {
             clearTimeout(this._submenuCloseTimer);
             this._submenuCloseTimer = null;
         }
     }
 
-    onSubmenuLeave(ev) {
-        // same delay as leaving the app
-        if (this._submenuCloseTimer) {
-            clearTimeout(this._submenuCloseTimer);
+    _scheduleSubmenuClose() {
+        this._clearSubmenuTimer();
+        if (this._submenuPinned) {
+            return;
         }
         this._submenuCloseTimer = setTimeout(() => {
+            this._submenuCloseTimer = null;
             this.state.hoverApp = null;
             this._submenuStyle = null;
-            this._submenuCloseTimer = null;
         }, 260);
     }
 
     get submenuStyle() {
-        if (!this._submenuStyle) return "";
-        return `top: ${this._submenuStyle.top}; left: ${this._submenuStyle.left};`;
+        if (!this._submenuStyle) {
+            return "";
+        }
+        return Object.entries(this._submenuStyle)
+            .map(([prop, value]) => `${prop}: ${value}px;`)
+            .join(" ");
+    }
+
+    onSidebarKeydown(ev) {
+        if (ev.key === "Tab") {
+            trapFocus(ev, this.sidebarRef.el);
+        }
     }
 
     async _loadAppPositions() {
@@ -181,6 +239,11 @@ export class AppsMenu extends Component {
 
     setOpenState(open_state) {
         this.state.open = open_state;
+        if (!open_state) {
+            this._clearSubmenuTimer();
+            this.state.hoverApp = null;
+            this._submenuPinned = false;
+        }
         this.env.bus.trigger("APPS_MENU:STATE_CHANGED", open_state);
         
         if (open_state) {

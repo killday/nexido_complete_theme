@@ -31,9 +31,9 @@
             <field name="menu_type">drawer</field>
         </record>
         
-        <!-- Dark Theme -->
+        <!-- Slate (named "Dark Mode" before 18.0.1.6.4; it never was a dark scheme) -->
         <record id="nexidoo_theme_04" model="nexidoo.theme.config">
-            <field name="name">Dark Mode</field>
+            <field name="name">Slate</field>
             <field name="theme_main_color">#56657e</field>
             <field name="theme_active">False</field>
             <field name="is_custom">False</field>

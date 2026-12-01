@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Nexidoo Complete Theme',
-    'version': '18.0.1.6.3',
+    'version': '18.0.1.6.4',
     'category': 'Themes/Backend',
     'summary': 'Apps menu and per-user color theming',
     'description': """

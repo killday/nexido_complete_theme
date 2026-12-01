@@ -19,6 +19,7 @@ import { useAutofocus, useService } from "@web/core/utils/hooks";
 import { useHotkey } from "@web/core/hotkeys/hotkey_hook";
 import { AppMenuItem } from "@nexidoo_complete_theme/components/apps_menu_item/apps_menu_item";
 import { AppsMenuSearchBar } from "@nexidoo_complete_theme/components/searchbar/searchbar";
+import { trapFocus } from "@nexidoo_complete_theme/components/apps_menu_tools";
 import {
     RECENTS_SHOWN,
     clearRecents,
@@ -40,9 +41,6 @@ const { DateTime } = luxon;
 const FONTS_URL =
     "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap";
 let fontsRequested = false;
-
-const FOCUSABLE =
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // While dragging, a scroll step larger than this (px) is a jump and is undone
 const DRAG_SCROLL_JUMP = 150;
@@ -697,27 +695,7 @@ export class AppsOverlay extends Component {
     }
 
     _trapFocus(ev) {
-        const scope = this.rootRef.el;
-        if (!scope) {
-            return;
-        }
-        const items = [...scope.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length);
-        if (!items.length) {
-            return;
-        }
-        const first = items[0];
-        const last = items[items.length - 1];
-        const active = document.activeElement;
-        if (!scope.contains(active)) {
-            ev.preventDefault();
-            first.focus();
-        } else if (ev.shiftKey && active === first) {
-            ev.preventDefault();
-            last.focus();
-        } else if (!ev.shiftKey && active === last) {
-            ev.preventDefault();
-            first.focus();
-        }
+        trapFocus(ev, this.rootRef.el);
     }
 
     _moveInGrid(ev) {

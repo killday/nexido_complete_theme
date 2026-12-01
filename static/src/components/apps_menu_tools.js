@@ -39,3 +39,33 @@ export function updateMenuDisplayName(menu) {
 export function isRootMenu(menu) {
     return menu.actionID && menu.appID === menu.id;
 }
+
+export const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Keep Tab / Shift+Tab inside a modal panel (the apps overlay, the sidebar).
+ * Call it from the panel's keydown handler for the Tab key.
+ */
+export function trapFocus(ev, scope) {
+    if (!scope) {
+        return;
+    }
+    const items = [...scope.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length);
+    if (!items.length) {
+        return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!scope.contains(active)) {
+        ev.preventDefault();
+        first.focus();
+    } else if (ev.shiftKey && active === first) {
+        ev.preventDefault();
+        last.focus();
+    } else if (!ev.shiftKey && active === last) {
+        ev.preventDefault();
+        first.focus();
+    }
+}
